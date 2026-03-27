@@ -1,0 +1,32 @@
+[
+  {
+    "user_id": "ahmed_001",
+    "name": "Ahmed Khan",
+    "password": "demo123",
+    "fbr_status": "filer",
+    "balances": {
+      "payoneer": 1500.0,
+      "wise": 800.0,
+      "upwork": 0.0
+    },
+    "alert_threshold": 285.0,
+    "preferred_platform": "payoneer",
+    "ytd_remittances": 12500.0,
+    "created_at": "2026-03-27T21:25:28.120098"
+  },
+  {
+    "user_id": "sara_002",
+    "name": "Sara Ahmed",
+    "password": "demo123",
+    "fbr_status": "non_filer",
+    "balances": {
+      "payoneer": 400.0,
+      "wise": 0.0,
+      "upwork": 0.0
+    },
+    "alert_threshold": 283.0,
+    "preferred_platform": "payoneer",
+    "ytd_remittances": 3200.0,
+    "created_at": "2026-03-27T21:25:28.120122"
+  }
+]

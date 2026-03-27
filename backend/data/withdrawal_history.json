@@ -1,0 +1,79 @@
+[
+  {
+    "id": "bdda326c-0bc7-438b-bbf4-db51ef3dd457",
+    "user_id": "ahmed_001",
+    "date": "2025-12-10",
+    "amount_usd": 800,
+    "platform": "wise",
+    "rate_at_time": 282.4,
+    "net_pkr": 198240,
+    "recommendation_followed": true,
+    "savings_vs_alt": 4440
+  },
+  {
+    "id": "cf4fa745-be3b-494d-a8c4-a9e8c499dc83",
+    "user_id": "ahmed_001",
+    "date": "2026-01-08",
+    "amount_usd": 1000,
+    "platform": "wise",
+    "rate_at_time": 279.8,
+    "net_pkr": 276218,
+    "recommendation_followed": true,
+    "savings_vs_alt": 7800
+  },
+  {
+    "id": "15f952ac-b72a-450c-be06-df731b26dac1",
+    "user_id": "ahmed_001",
+    "date": "2026-01-28",
+    "amount_usd": 600,
+    "platform": "payoneer",
+    "rate_at_time": 281.2,
+    "net_pkr": 163898,
+    "recommendation_followed": false,
+    "savings_vs_alt": -3200
+  },
+  {
+    "id": "df56ba53-8a9a-42cc-8ac1-98c38314d9ec",
+    "user_id": "ahmed_001",
+    "date": "2026-02-15",
+    "amount_usd": 900,
+    "platform": "wise",
+    "rate_at_time": 284.1,
+    "net_pkr": 253545,
+    "recommendation_followed": true,
+    "savings_vs_alt": 6100
+  },
+  {
+    "id": "4b043336-b8ba-4377-a975-74ff464d0a06",
+    "user_id": "ahmed_001",
+    "date": "2026-03-05",
+    "amount_usd": 1200,
+    "platform": "wise",
+    "rate_at_time": 285.0,
+    "net_pkr": 340200,
+    "recommendation_followed": true,
+    "savings_vs_alt": 9600
+  },
+  {
+    "id": "ad6a5459-1678-4f0e-b080-9d941bcb52b5",
+    "user_id": "sara_002",
+    "date": "2026-01-20",
+    "amount_usd": 400,
+    "platform": "payoneer",
+    "rate_at_time": 280.5,
+    "net_pkr": 109956,
+    "recommendation_followed": true,
+    "savings_vs_alt": 0
+  },
+  {
+    "id": "350394be-06ce-46fa-94c1-b21c7edb5909",
+    "user_id": "sara_002",
+    "date": "2026-02-22",
+    "amount_usd": 350,
+    "platform": "payoneer",
+    "rate_at_time": 283.0,
+    "net_pkr": 97069,
+    "recommendation_followed": true,
+    "savings_vs_alt": 0
+  }
+]

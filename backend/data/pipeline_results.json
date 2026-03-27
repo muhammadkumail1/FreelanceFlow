@@ -1,0 +1,926 @@
+[
+  {
+    "id": "01b7e4c8-bd4a-4acc-b2ba-9a8fe06782d5",
+    "user_id": "ahmed_001",
+    "run_id": "6664a86a-a1d7-4cd5-916a-04ab2db41b59",
+    "result": {
+      "user_profile": {
+        "user_id": "ahmed_001",
+        "name": "Ahmed Khan",
+        "fbr_status": "non_filer",
+        "balances": {
+          "payoneer": 15000.0,
+          "wise": 8500.0,
+          "upwork": 5000.0
+        },
+        "alert_threshold": 285.0,
+        "preferred_platform": "wise",
+        "ytd_remittances": 12500.0
+      },
+      "history_summary": {
+        "user_summary": "Non-filer freelancer with a balanced financial setup across various platforms",
+        "total_available_usd": 30500.0,
+        "primary_platform": "wise",
+        "ytd_remittances_usd": 12500.0,
+        "months_since_last_withdrawal": 1,
+        "avg_withdrawal_amount_usd": 1000.0,
+        "total_withdrawals_count": 5,
+        "estimated_total_savings_pkr": 30600,
+        "risk_profile": "moderate"
+      },
+      "withdrawal_history": [
+        {
+          "id": "4b043336-b8ba-4377-a975-74ff464d0a06",
+          "user_id": "ahmed_001",
+          "date": "2026-03-05",
+          "amount_usd": 1200,
+          "platform": "wise",
+          "rate_at_time": 285.0,
+          "net_pkr": 340200,
+          "recommendation_followed": true,
+          "savings_vs_alt": 9600
+        },
+        {
+          "id": "df56ba53-8a9a-42cc-8ac1-98c38314d9ec",
+          "user_id": "ahmed_001",
+          "date": "2026-02-15",
+          "amount_usd": 900,
+          "platform": "wise",
+          "rate_at_time": 284.1,
+          "net_pkr": 253545,
+          "recommendation_followed": true,
+          "savings_vs_alt": 6100
+        },
+        {
+          "id": "15f952ac-b72a-450c-be06-df731b26dac1",
+          "user_id": "ahmed_001",
+          "date": "2026-01-28",
+          "amount_usd": 600,
+          "platform": "payoneer",
+          "rate_at_time": 281.2,
+          "net_pkr": 163898,
+          "recommendation_followed": false,
+          "savings_vs_alt": -3200
+        },
+        {
+          "id": "cf4fa745-be3b-494d-a8c4-a9e8c499dc83",
+          "user_id": "ahmed_001",
+          "date": "2026-01-08",
+          "amount_usd": 1000,
+          "platform": "wise",
+          "rate_at_time": 279.8,
+          "net_pkr": 276218,
+          "recommendation_followed": true,
+          "savings_vs_alt": 7800
+        },
+        {
+          "id": "bdda326c-0bc7-438b-bbf4-db51ef3dd457",
+          "user_id": "ahmed_001",
+          "date": "2025-12-10",
+          "amount_usd": 800,
+          "platform": "wise",
+          "rate_at_time": 282.4,
+          "net_pkr": 198240,
+          "recommendation_followed": true,
+          "savings_vs_alt": 4440
+        }
+      ],
+      "rate_data": {
+        "live_rate": 279.675001,
+        "stats": {
+          "avg_30d": 279.23,
+          "avg_7d": 280.58,
+          "min_30d": 274.87,
+          "max_30d": 281.19,
+          "trend_7d": -1.1,
+          "volatility": 6.32
+        },
+        "history_30d": [
+          {
+            "date": "2026-02-27",
+            "rate": 274.87
+          },
+          {
+            "date": "2026-02-28",
+            "rate": 275.86
+          },
+          {
+            "date": "2026-03-01",
+            "rate": 276.25
+          },
+          {
+            "date": "2026-03-02",
+            "rate": 276.99
+          },
+          {
+            "date": "2026-03-03",
+            "rate": 277.42
+          },
+          {
+            "date": "2026-03-04",
+            "rate": 277.47
+          },
+          {
+            "date": "2026-03-05",
+            "rate": 276.86
+          },
+          {
+            "date": "2026-03-06",
+            "rate": 276.84
+          },
+          {
+            "date": "2026-03-07",
+            "rate": 277.27
+          },
+          {
+            "date": "2026-03-08",
+            "rate": 277.99
+          },
+          {
+            "date": "2026-03-09",
+            "rate": 278.9
+          },
+          {
+            "date": "2026-03-10",
+            "rate": 279.72
+          },
+          {
+            "date": "2026-03-11",
+            "rate": 280.27
+          },
+          {
+            "date": "2026-03-12",
+            "rate": 280.65
+          },
+          {
+            "date": "2026-03-13",
+            "rate": 281.19
+          },
+          {
+            "date": "2026-03-14",
+            "rate": 280.57
+          },
+          {
+            "date": "2026-03-15",
+            "rate": 280.54
+          },
+          {
+            "date": "2026-03-16",
+            "rate": 280.11
+          },
+          {
+            "date": "2026-03-17",
+            "rate": 280.95
+          },
+          {
+            "date": "2026-03-18",
+            "rate": 280.28
+          },
+          {
+            "date": "2026-03-19",
+            "rate": 280.57
+          },
+          {
+            "date": "2026-03-20",
+            "rate": 280.93
+          },
+          {
+            "date": "2026-03-21",
+            "rate": 280.23
+          },
+          {
+            "date": "2026-03-22",
+            "rate": 280.78
+          },
+          {
+            "date": "2026-03-23",
+            "rate": 280.56
+          },
+          {
+            "date": "2026-03-24",
+            "rate": 280.48
+          },
+          {
+            "date": "2026-03-25",
+            "rate": 280.72
+          },
+          {
+            "date": "2026-03-26",
+            "rate": 280.75
+          },
+          {
+            "date": "2026-03-27",
+            "rate": 281.08
+          },
+          {
+            "date": "2026-03-28",
+            "rate": 279.68
+          }
+        ],
+        "analysis": {
+          "timing_recommendation": "HOLD",
+          "confidence": 0.7,
+          "reasoning": "The current rate is near the low end of the 30-day range and the 7-day trend is falling, indicating a potential for further decline. The user's alert threshold is also far from being triggered. It might be wise to hold off on any immediate transactions.",
+          "trend_direction": "falling",
+          "rate_position": "near_low",
+          "threshold_triggered": false,
+          "key_insight": "The 7-day trend indicates a decline in the PKR/USD rate, suggesting a possible buying opportunity if the rate drops further."
+        }
+      },
+      "fee_data": {
+        "platform_comparisons": [
+          {
+            "platform": "payoneer",
+            "amount_usd": 15000.0,
+            "eligible": true,
+            "fee_usd": 300.0,
+            "fee_pct": 2.0,
+            "fx_spread_pct": 0.5,
+            "total_cost_pct": 2.5,
+            "effective_rate": 278.28,
+            "net_usd_after_fee": 14700.0,
+            "net_pkr": 4090666,
+            "gross_pkr_at_mid_rate": 4195125
+          },
+          {
+            "platform": "wise",
+            "amount_usd": 8500.0,
+            "eligible": true,
+            "fee_usd": 38.54,
+            "fee_pct": 0.45,
+            "fx_spread_pct": 0.0,
+            "total_cost_pct": 0.45,
+            "effective_rate": 279.68,
+            "net_usd_after_fee": 8461.46,
+            "net_pkr": 2366459,
+            "gross_pkr_at_mid_rate": 2377238
+          },
+          {
+            "platform": "upwork",
+            "amount_usd": 5000.0,
+            "eligible": true,
+            "fee_usd": 100.0,
+            "fee_pct": 2.0,
+            "fx_spread_pct": 0.8,
+            "total_cost_pct": 2.8,
+            "effective_rate": 277.44,
+            "net_usd_after_fee": 4900.0,
+            "net_pkr": 1359444,
+            "gross_pkr_at_mid_rate": 1398375
+          }
+        ],
+        "best_platform": "payoneer",
+        "worst_platform": "upwork",
+        "savings_best_vs_worst_pkr": 2731222,
+        "live_rate_used": 279.675001,
+        "fee_note": "All calculations use live mid-market rate. Fees sourced from public platform pages."
+      },
+      "tax_data": {
+        "wht_rate_pct": 2.0,
+        "wht_pkr": 81813,
+        "net_after_tax_pkr": 4008853,
+        "threshold_warning": true,
+        "threshold_proximity_pct": 151.7,
+        "tax_timing_advice": "spread_over_months",
+        "compliance_note": "The provided analysis is based on the information given and should not be considered as tax advice. It's always recommended to consult a professional tax advisor for personalized guidance.",
+        "key_tax_insight": "As a non-filer, the user is subject to a higher withholding tax rate. Filing tax returns could potentially reduce the withholding tax rate, resulting in higher net amounts.",
+        "filer_benefit_pkr": 0
+      },
+      "conflict_data": {
+        "has_conflict": true,
+        "conflict_type": "multiple",
+        "conflict_description": "The Rate Intelligence Agent advises to hold due to potential further decline in rates, while the Tax & Compliance Agent suggests spreading over months to mitigate threshold warnings and the Fee Optimizer Agent recommends immediate action to capitalize on significant fee savings.",
+        "hold_argument": "The rate is near the low end of the 30-day range and the 7-day trend is falling, indicating a potential for further decline, which could result in better exchange rates if waited upon.",
+        "withdraw_argument": "Immediate withdrawal could result in significant fee savings of Rs.2,731,222 by using the payoneer platform, and addressing the tax threshold warning to potentially reduce withholding tax rates by filing tax returns.",
+        "resolution_hint": "The Tax & Compliance Agent's signal should take priority due to the threshold warning, as the potential benefits of immediate action to reduce tax liabilities and capitalize on fee savings outweigh the potential benefits of waiting for a potentially better rate.",
+        "urgency_level": "medium"
+      },
+      "advisory": {
+        "action": "WITHDRAW_NOW",
+        "platform": "Payoneer",
+        "amount_usd": 30500.0,
+        "estimated_net_pkr": 4080853,
+        "primary_reason": "High threshold consumption warning and significant fee savings with Payoneer",
+        "supporting_reasons": [
+          "Potential benefits of immediate action to reduce tax liabilities",
+          "Capitalizing on fee savings of Rs.2,731,222 with Payoneer"
+        ],
+        "caution_note": "Withdrawal at the current rate may not be optimal if the PKR/USD rate drops further",
+        "if_you_hold": "Monitor the PKR/USD rate and tax threshold consumption closely before making the next decision",
+        "verdict_summary": "Act now to minimize tax liabilities and maximize savings with Payoneer, despite potential rate fluctuations.",
+        "agent_sources": {
+          "rate_agent": "HOLD",
+          "fee_agent": "Best: payoneer",
+          "tax_agent": "WHT: 2%",
+          "conflict_agent": "multiple"
+        }
+      }
+    },
+    "created_at": "2026-03-27T22:01:43.526663"
+  },
+  {
+    "id": "5fec863b-28f1-4c5d-90f5-67575454f680",
+    "user_id": "sara_002",
+    "run_id": "16ea6ab7-d53a-41f8-920e-92323ec9294e",
+    "result": {
+      "user_profile": {
+        "user_id": "sara_002",
+        "name": "Sara Ahmed",
+        "fbr_status": "non_filer",
+        "balances": {
+          "payoneer": 400.0,
+          "wise": 990.0,
+          "upwork": 5995.0
+        },
+        "alert_threshold": 283.0,
+        "preferred_platform": "payoneer",
+        "ytd_remittances": 3200.0
+      },
+      "history_summary": {
+        "user_summary": "Sara Ahmed, a non-filer with a preferred platform of payoneer and a YTD foreign remittance of $3200.0.",
+        "total_available_usd": 7385.0,
+        "primary_platform": "payoneer",
+        "ytd_remittances_usd": 3200.0,
+        "months_since_last_withdrawal": 1,
+        "avg_withdrawal_amount_usd": 375.0,
+        "total_withdrawals_count": 2,
+        "estimated_total_savings_pkr": 2691119.0,
+        "risk_profile": "conservative"
+      },
+      "withdrawal_history": [
+        {
+          "id": "350394be-06ce-46fa-94c1-b21c7edb5909",
+          "user_id": "sara_002",
+          "date": "2026-02-22",
+          "amount_usd": 350,
+          "platform": "payoneer",
+          "rate_at_time": 283.0,
+          "net_pkr": 97069,
+          "recommendation_followed": true,
+          "savings_vs_alt": 0
+        },
+        {
+          "id": "ad6a5459-1678-4f0e-b080-9d941bcb52b5",
+          "user_id": "sara_002",
+          "date": "2026-01-20",
+          "amount_usd": 400,
+          "platform": "payoneer",
+          "rate_at_time": 280.5,
+          "net_pkr": 109956,
+          "recommendation_followed": true,
+          "savings_vs_alt": 0
+        }
+      ],
+      "rate_data": {
+        "live_rate": 279.675001,
+        "stats": {
+          "avg_30d": 275.73,
+          "avg_7d": 276.59,
+          "min_30d": 273.77,
+          "max_30d": 279.68,
+          "trend_7d": 4.47,
+          "volatility": 5.91
+        },
+        "history_30d": [
+          {
+            "date": "2026-02-27",
+            "rate": 276.17
+          },
+          {
+            "date": "2026-02-28",
+            "rate": 277.15
+          },
+          {
+            "date": "2026-03-01",
+            "rate": 276.91
+          },
+          {
+            "date": "2026-03-02",
+            "rate": 277.49
+          },
+          {
+            "date": "2026-03-03",
+            "rate": 277.35
+          },
+          {
+            "date": "2026-03-04",
+            "rate": 276.55
+          },
+          {
+            "date": "2026-03-05",
+            "rate": 276.14
+          },
+          {
+            "date": "2026-03-06",
+            "rate": 275.34
+          },
+          {
+            "date": "2026-03-07",
+            "rate": 274.68
+          },
+          {
+            "date": "2026-03-08",
+            "rate": 274.39
+          },
+          {
+            "date": "2026-03-09",
+            "rate": 273.77
+          },
+          {
+            "date": "2026-03-10",
+            "rate": 274.46
+          },
+          {
+            "date": "2026-03-11",
+            "rate": 274.43
+          },
+          {
+            "date": "2026-03-12",
+            "rate": 275.08
+          },
+          {
+            "date": "2026-03-13",
+            "rate": 274.6
+          },
+          {
+            "date": "2026-03-14",
+            "rate": 274.54
+          },
+          {
+            "date": "2026-03-15",
+            "rate": 274.75
+          },
+          {
+            "date": "2026-03-16",
+            "rate": 275.68
+          },
+          {
+            "date": "2026-03-17",
+            "rate": 274.93
+          },
+          {
+            "date": "2026-03-18",
+            "rate": 275.77
+          },
+          {
+            "date": "2026-03-19",
+            "rate": 275.21
+          },
+          {
+            "date": "2026-03-20",
+            "rate": 274.93
+          },
+          {
+            "date": "2026-03-21",
+            "rate": 275.49
+          },
+          {
+            "date": "2026-03-22",
+            "rate": 275.21
+          },
+          {
+            "date": "2026-03-23",
+            "rate": 276.04
+          },
+          {
+            "date": "2026-03-24",
+            "rate": 276.24
+          },
+          {
+            "date": "2026-03-25",
+            "rate": 276.23
+          },
+          {
+            "date": "2026-03-26",
+            "rate": 276.07
+          },
+          {
+            "date": "2026-03-27",
+            "rate": 276.64
+          },
+          {
+            "date": "2026-03-28",
+            "rate": 279.68
+          }
+        ],
+        "analysis": {
+          "timing_recommendation": "HOLD",
+          "confidence": 0.7,
+          "reasoning": "The current PKR/USD rate is near the high end of the 30-day range, and the 7-day trend is rising, indicating potential for further increase, but the alert threshold is not triggered. It may be wise to hold for now and observe if the rate crosses the threshold of 283.0 PKR. The current volatility suggests fluctuations may continue.",
+          "trend_direction": "rising",
+          "rate_position": "near_high",
+          "threshold_triggered": false,
+          "key_insight": "The rate is approaching the user's alert threshold, suggesting a potential peak"
+        }
+      },
+      "fee_data": {
+        "platform_comparisons": [
+          {
+            "platform": "upwork",
+            "amount_usd": 5995.0,
+            "eligible": true,
+            "fee_usd": 119.9,
+            "fee_pct": 2.0,
+            "fx_spread_pct": 0.8,
+            "total_cost_pct": 2.8,
+            "effective_rate": 277.44,
+            "net_usd_after_fee": 5875.1,
+            "net_pkr": 1629974,
+            "gross_pkr_at_mid_rate": 1676652
+          },
+          {
+            "platform": "wise",
+            "amount_usd": 990.0,
+            "eligible": true,
+            "fee_usd": 7.75,
+            "fee_pct": 0.78,
+            "fx_spread_pct": 0.0,
+            "total_cost_pct": 0.78,
+            "effective_rate": 279.68,
+            "net_usd_after_fee": 982.25,
+            "net_pkr": 274711,
+            "gross_pkr_at_mid_rate": 276878
+          },
+          {
+            "platform": "payoneer",
+            "amount_usd": 400.0,
+            "eligible": true,
+            "fee_usd": 8.0,
+            "fee_pct": 2.0,
+            "fx_spread_pct": 0.5,
+            "total_cost_pct": 2.5,
+            "effective_rate": 278.28,
+            "net_usd_after_fee": 392.0,
+            "net_pkr": 109084,
+            "gross_pkr_at_mid_rate": 111870
+          }
+        ],
+        "best_platform": "upwork",
+        "worst_platform": "payoneer",
+        "savings_best_vs_worst_pkr": 1520890,
+        "live_rate_used": 279.675001,
+        "fee_note": "All calculations use live mid-market rate. Fees sourced from public platform pages."
+      },
+      "tax_data": {
+        "wht_rate_pct": 2.0,
+        "wht_pkr": 32599,
+        "net_after_tax_pkr": 1597375,
+        "threshold_warning": false,
+        "threshold_proximity_pct": 50.5,
+        "tax_timing_advice": "spread_over_months",
+        "compliance_note": "This assessment is based on the given information and current tax laws. It is recommended to consult a tax advisor for personalized advice.",
+        "key_tax_insight": "Switching to a filer status could reduce the WHT rate, resulting in potential tax savings.",
+        "filer_benefit_pkr": 0
+      },
+      "conflict_data": {
+        "has_conflict": true,
+        "conflict_type": "rate_vs_fee",
+        "conflict_description": "The Rate Intelligence Agent suggests holding due to potential for further increase in the PKR/USD rate, while the Fee Optimizer Agent recommends taking action now to save Rs.1,520,890 in fees by using Upwork.",
+        "hold_argument": "The current PKR/USD rate is near the high end of the 30-day range, and the 7-day trend is rising, indicating potential for further increase.",
+        "withdraw_argument": "Significant fee savings of Rs.1,520,890 are available now by using Upwork, which could outweigh potential gains from waiting for the PKR/USD rate to fluctuate.",
+        "resolution_hint": "The Fee Optimizer Agent's signal should take priority because the potential savings are substantial and immediate, whereas the potential gains from waiting for the rate to fluctuate are uncertain.",
+        "urgency_level": "medium"
+      },
+      "advisory": {
+        "action": "WITHDRAW_NOW",
+        "platform": "Upwork",
+        "amount_usd": 7385.0,
+        "estimated_net_pkr": 1629974,
+        "primary_reason": "Substantial fee savings of Rs.1,520,890 by using Upwork",
+        "supporting_reasons": [
+          "Potential tax savings by considering a switch to filer status in the future",
+          "Moderate urgency due to conflicting rate and fee agent signals"
+        ],
+        "caution_note": "Future rate fluctuations may result in potential losses if the PKR/USD rate increases significantly after withdrawal",
+        "if_you_hold": "Monitor the PKR/USD rate and reassess when it reaches your alert threshold or when tax filing status is updated",
+        "verdict_summary": "Withdraw via Upwork now to save substantial fees and consider tax status update for future benefits",
+        "agent_sources": {
+          "rate_agent": "HOLD",
+          "fee_agent": "Best: upwork",
+          "tax_agent": "WHT: 2%",
+          "conflict_agent": "rate_vs_fee"
+        }
+      }
+    },
+    "created_at": "2026-03-27T22:25:12.865853"
+  },
+  {
+    "id": "c8c22a57-5c8b-4cf5-a773-072ac11c4cdd",
+    "user_id": "ahmed_001",
+    "run_id": "16ea6ab7-d53a-41f8-920e-92323ec9294e",
+    "result": {
+      "user_profile": {
+        "user_id": "ahmed_001",
+        "name": "Ahmed Khan",
+        "fbr_status": "filer",
+        "balances": {
+          "payoneer": 1500.0,
+          "wise": 8005.0,
+          "upwork": 6998.0
+        },
+        "alert_threshold": 285.0,
+        "preferred_platform": "payoneer",
+        "ytd_remittances": 125001.0
+      },
+      "history_summary": {
+        "user_summary": "Filer Ahmed Khan has a strong financial profile with a high YTD remittance of $125,001.",
+        "total_available_usd": 16403.0,
+        "primary_platform": "payoneer",
+        "ytd_remittances_usd": 125001.0,
+        "months_since_last_withdrawal": 1,
+        "avg_withdrawal_amount_usd": 1200.0,
+        "total_withdrawals_count": 4,
+        "estimated_total_savings_pkr": 0,
+        "risk_profile": "conservative"
+      },
+      "withdrawal_history": [
+        {
+          "id": "4b043336-b8ba-4377-a975-74ff464d0a06",
+          "user_id": "ahmed_001",
+          "date": "2026-03-05",
+          "amount_usd": 1200,
+          "platform": "wise",
+          "rate_at_time": 285.0,
+          "net_pkr": 340200,
+          "recommendation_followed": true,
+          "savings_vs_alt": 9600
+        },
+        {
+          "id": "df56ba53-8a9a-42cc-8ac1-98c38314d9ec",
+          "user_id": "ahmed_001",
+          "date": "2026-02-15",
+          "amount_usd": 900,
+          "platform": "wise",
+          "rate_at_time": 284.1,
+          "net_pkr": 253545,
+          "recommendation_followed": true,
+          "savings_vs_alt": 6100
+        },
+        {
+          "id": "15f952ac-b72a-450c-be06-df731b26dac1",
+          "user_id": "ahmed_001",
+          "date": "2026-01-28",
+          "amount_usd": 600,
+          "platform": "payoneer",
+          "rate_at_time": 281.2,
+          "net_pkr": 163898,
+          "recommendation_followed": false,
+          "savings_vs_alt": -3200
+        },
+        {
+          "id": "cf4fa745-be3b-494d-a8c4-a9e8c499dc83",
+          "user_id": "ahmed_001",
+          "date": "2026-01-08",
+          "amount_usd": 1000,
+          "platform": "wise",
+          "rate_at_time": 279.8,
+          "net_pkr": 276218,
+          "recommendation_followed": true,
+          "savings_vs_alt": 7800
+        },
+        {
+          "id": "bdda326c-0bc7-438b-bbf4-db51ef3dd457",
+          "user_id": "ahmed_001",
+          "date": "2025-12-10",
+          "amount_usd": 800,
+          "platform": "wise",
+          "rate_at_time": 282.4,
+          "net_pkr": 198240,
+          "recommendation_followed": true,
+          "savings_vs_alt": 4440
+        }
+      ],
+      "rate_data": {
+        "live_rate": 279.675001,
+        "stats": {
+          "avg_30d": 276.04,
+          "avg_7d": 277.33,
+          "min_30d": 274.01,
+          "max_30d": 279.68,
+          "trend_7d": 4.42,
+          "volatility": 5.67
+        },
+        "history_30d": [
+          {
+            "date": "2026-02-27",
+            "rate": 276.11
+          },
+          {
+            "date": "2026-02-28",
+            "rate": 275.78
+          },
+          {
+            "date": "2026-03-01",
+            "rate": 276.11
+          },
+          {
+            "date": "2026-03-02",
+            "rate": 275.71
+          },
+          {
+            "date": "2026-03-03",
+            "rate": 275.15
+          },
+          {
+            "date": "2026-03-04",
+            "rate": 275.27
+          },
+          {
+            "date": "2026-03-05",
+            "rate": 275.68
+          },
+          {
+            "date": "2026-03-06",
+            "rate": 275.55
+          },
+          {
+            "date": "2026-03-07",
+            "rate": 275.11
+          },
+          {
+            "date": "2026-03-08",
+            "rate": 275.97
+          },
+          {
+            "date": "2026-03-09",
+            "rate": 275.92
+          },
+          {
+            "date": "2026-03-10",
+            "rate": 276.77
+          },
+          {
+            "date": "2026-03-11",
+            "rate": 276.78
+          },
+          {
+            "date": "2026-03-12",
+            "rate": 277.1
+          },
+          {
+            "date": "2026-03-13",
+            "rate": 276.37
+          },
+          {
+            "date": "2026-03-14",
+            "rate": 276.0
+          },
+          {
+            "date": "2026-03-15",
+            "rate": 275.61
+          },
+          {
+            "date": "2026-03-16",
+            "rate": 275.62
+          },
+          {
+            "date": "2026-03-17",
+            "rate": 275.19
+          },
+          {
+            "date": "2026-03-18",
+            "rate": 274.9
+          },
+          {
+            "date": "2026-03-19",
+            "rate": 274.65
+          },
+          {
+            "date": "2026-03-20",
+            "rate": 274.01
+          },
+          {
+            "date": "2026-03-21",
+            "rate": 274.46
+          },
+          {
+            "date": "2026-03-22",
+            "rate": 275.26
+          },
+          {
+            "date": "2026-03-23",
+            "rate": 276.24
+          },
+          {
+            "date": "2026-03-24",
+            "rate": 277.07
+          },
+          {
+            "date": "2026-03-25",
+            "rate": 277.19
+          },
+          {
+            "date": "2026-03-26",
+            "rate": 278.02
+          },
+          {
+            "date": "2026-03-27",
+            "rate": 277.87
+          },
+          {
+            "date": "2026-03-28",
+            "rate": 279.68
+          }
+        ],
+        "analysis": {
+          "timing_recommendation": "HOLD",
+          "confidence": 0.7,
+          "reasoning": "The current rate is near the high end of the 30-day range and the 7-day trend is rising, suggesting a potential further increase. However, the user's alert threshold has not been triggered, and the volatility is moderate. Therefore, it's advisable to hold for now.",
+          "trend_direction": "rising",
+          "rate_position": "near_high",
+          "threshold_triggered": false,
+          "key_insight": "The current rate is 4.64 PKR higher than the 30-day average, indicating a relatively strong USD."
+        }
+      },
+      "fee_data": {
+        "platform_comparisons": [
+          {
+            "platform": "wise",
+            "amount_usd": 8005.0,
+            "eligible": true,
+            "fee_usd": 36.51,
+            "fee_pct": 0.46,
+            "fx_spread_pct": 0.0,
+            "total_cost_pct": 0.46,
+            "effective_rate": 279.68,
+            "net_usd_after_fee": 7968.49,
+            "net_pkr": 2228587,
+            "gross_pkr_at_mid_rate": 2238798
+          },
+          {
+            "platform": "upwork",
+            "amount_usd": 6998.0,
+            "eligible": true,
+            "fee_usd": 139.96,
+            "fee_pct": 2.0,
+            "fx_spread_pct": 0.8,
+            "total_cost_pct": 2.8,
+            "effective_rate": 277.44,
+            "net_usd_after_fee": 6858.04,
+            "net_pkr": 1902678,
+            "gross_pkr_at_mid_rate": 1957166
+          },
+          {
+            "platform": "payoneer",
+            "amount_usd": 1500.0,
+            "eligible": true,
+            "fee_usd": 30.0,
+            "fee_pct": 2.0,
+            "fx_spread_pct": 0.5,
+            "total_cost_pct": 2.5,
+            "effective_rate": 278.28,
+            "net_usd_after_fee": 1470.0,
+            "net_pkr": 409067,
+            "gross_pkr_at_mid_rate": 419513
+          }
+        ],
+        "best_platform": "wise",
+        "worst_platform": "payoneer",
+        "savings_best_vs_worst_pkr": 1819520,
+        "live_rate_used": 279.675001,
+        "fee_note": "All calculations use live mid-market rate. Fees sourced from public platform pages."
+      },
+      "tax_data": {
+        "wht_rate_pct": 1.0,
+        "wht_pkr": 22286,
+        "net_after_tax_pkr": 2206301,
+        "threshold_warning": true,
+        "threshold_proximity_pct": 743.8,
+        "tax_timing_advice": "consult_advisor",
+        "compliance_note": "This assessment is based on the provided information and is not a substitute for personalized tax advice. It is recommended to consult a tax professional to ensure compliance with all applicable tax laws and regulations.",
+        "key_tax_insight": "As a filer, the user benefits from a lower WHT rate of 1%, which is significantly lower than the non-filer rate, resulting in substantial tax savings.",
+        "filer_benefit_pkr": 22286
+      },
+      "conflict_data": {
+        "has_conflict": true,
+        "conflict_type": "multiple",
+        "conflict_description": "There are conflicts between the Rate Intelligence Agent and both the Tax & Compliance Agent and the Fee Optimizer Agent. The Rate Intelligence Agent advises to hold due to the current rate and moderate volatility, while the Tax & Compliance Agent suggests consulting an advisor due to a threshold warning, and the Fee Optimizer Agent recommends switching to the best platform for significant savings.",
+        "hold_argument": "The current rate is near the high end of the 30-day range, and the 7-day trend is rising, suggesting a potential further increase. Volatility is moderate, which supports holding for now.",
+        "withdraw_argument": "The Tax & Compliance Agent suggests that the user's tax situation may necessitate action to avoid potential penalties or losses, with a threshold warning in place. Additionally, the Fee Optimizer Agent indicates significant potential savings of Rs.1,819,520 by switching to a better platform, which is a compelling reason to act now.",
+        "resolution_hint": "The Advisory Agent should prioritize the Tax & Compliance Agent's signal due to the threshold warning, which implies a potential immediate impact on the user's financial situation. The significant fee savings suggested by the Fee Optimizer Agent should also be considered. The urgency of the tax threshold warning and the potential for substantial fee savings may outweigh the Rate Intelligence Agent's recommendation to hold.",
+        "urgency_level": "medium"
+      },
+      "advisory": {
+        "action": "WITHDRAW_NOW",
+        "platform": "Wise",
+        "amount_usd": 16403.0,
+        "estimated_net_pkr": 2228600,
+        "primary_reason": "The Fee Optimizer Agent recommendation to use Wise for significant fee savings, combined with the low WHT rate as a filer, provides a substantial financial benefit.",
+        "supporting_reasons": [
+          "The Tax Agent's warning about the threshold and the potential for tax implications",
+          "The Conflict Agent's suggestion to prioritize the Tax & Compliance Agent's signal and consider the Fee Optimizer Agent's recommendation"
+        ],
+        "caution_note": "The current exchange rate is near its high and may fluctuate, potentially affecting the withdrawal amount in PKR.",
+        "if_you_hold": "Monitor the exchange rate and threshold warnings closely, as the situation may change rapidly and impact your financial situation.",
+        "verdict_summary": "Withdraw your earnings via Wise now to capitalize on significant fee savings and a favorable tax rate, despite the near-high exchange rate.",
+        "agent_sources": {
+          "rate_agent": "HOLD",
+          "fee_agent": "Best: wise",
+          "tax_agent": "WHT: 1%",
+          "conflict_agent": "multiple"
+        }
+      }
+    },
+    "created_at": "2026-03-27T22:25:19.617600"
+  }
+]
