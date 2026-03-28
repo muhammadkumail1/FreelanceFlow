@@ -1,8 +1,11 @@
 """
 Agent 6 — Advisory Agent
-Synthesizes all upstream outputs into a single, personalized,
-actionable recommendation. Highest reasoning demand.
-Uses Groq llama-3.3-70b-versatile.
+Synthesizes all upstream outputs into DUAL personalized recommendations.
+1. Max Payout Path (optimize for highest final PKR)
+2. Fastest Path (optimize for lowest delivery time)
+
+Uses Groq llama-3.3-70b-versatile for synthesis only.
+Returns both options so user can decide.
 """
 
 import json
@@ -13,6 +16,7 @@ async def run(
     history_ctx: dict,
     rate_data: dict,
     fee_data: dict,
+    latency_data: dict,
     tax_data: dict,
     conflict_data: dict,
     groq_api_key: str,
@@ -21,62 +25,112 @@ async def run(
     user = history_ctx["profile"]
     summary = history_ctx.get("summary", {})
 
-    # Build best platform detail
+    # Get actual comparison data
     best_platform = fee_data.get("best_platform", "payoneer")
     best_comp = next(
         (c for c in fee_data.get("platform_comparisons", []) if c["platform"] == best_platform),
-        {}
+        {"platform": best_platform, "net_pkr": 0, "amount_usd": 0}
     )
 
-    prompt = f"""You are a senior financial advisor for Pakistani freelancers. Synthesize all agent outputs into one personalized recommendation.
+    # Get fastest platform data
+    fastest_platform = latency_data.get("fastest_platform", best_platform)
+    fastest_comp = next(
+        (c for c in latency_data.get("all_paths_breakdown", []) if c.get("platform") == fastest_platform),
+        {"platform": fastest_platform, "net_pkr": 0, "balance_usd": 0}
+    )
+    
+    # Use actual balance from history for amount_usd if not in comp
+    best_amount_usd = best_comp.get("amount_usd", user["balances"].get(best_platform, 0))
+    fastest_amount_usd = fastest_comp.get("balance_usd", user["balances"].get(fastest_platform, 0))
 
-USER: {user['name']} | FBR: {user['fbr_status'].upper()} | Risk: {summary.get('risk_profile', 'moderate')}
-BALANCES: Payoneer ${user['balances']['payoneer']}, Wise ${user['balances']['wise']}, Upwork ${user['balances']['upwork']}
-TOTAL AVAILABLE: ${summary.get('total_available_usd', 0)}
+    # Build comprehensive prompt for dual recommendation
+    best_net_pkr = best_comp.get('net_pkr', 0)
+    fastest_net_pkr = fastest_comp.get('net_pkr', 0)
+    speed_cost = latency_data.get('speed_cost_pkr', 0) if fastest_platform != best_platform else 0
+    
+    prompt = f"""You are a senior financial advisor for Pakistani freelancers. Analyze the user's withdrawal options objectively.
 
-RATE AGENT → {rate_data['analysis']['timing_recommendation']} (confidence: {rate_data['analysis'].get('confidence', 0.7):.0%})
-  Live rate: {rate_data['live_rate']} PKR/USD | Position: {rate_data['analysis'].get('rate_position', 'unknown')}
-  Insight: "{rate_data['analysis'].get('key_insight', '')}"
+USER: {user['name']} | FBR: {user['fbr_status'].upper()}
+CURRENT BALANCES: Payoneer ${user['balances']['payoneer']}, Wise ${user['balances']['wise']}, Upwork ${user['balances']['upwork']}
 
-FEE AGENT → Best: {best_platform.upper()} | Net PKR: Rs.{best_comp.get('net_pkr', 0):,}
-  Fee: {best_comp.get('fee_pct', 0):.1f}% | Savings vs worst: Rs.{fee_data.get('savings_best_vs_worst_pkr', 0):,}
+PATH 1: MAXIMUM PKR (Fee-Optimized)
+- Platform: {best_platform.upper()}
+- Withdraw: ${best_amount_usd}
+- Get: Rs.{best_net_pkr:,}
+- Delivery: 3-5 business days
+- Why: Lowest fees & best FX treatment
 
-TAX AGENT → WHT: {tax_data.get('wht_rate_pct', 2):.0f}% = Rs.{tax_data.get('wht_pkr', 0):,}
-  Net after tax: Rs.{tax_data.get('net_after_tax_pkr', 0):,}
-  Threshold: {tax_data.get('threshold_proximity_pct', 0):.1f}% consumed | Warning: {tax_data.get('threshold_warning', False)}
-  Tax insight: "{tax_data.get('key_tax_insight', '')}"
+PATH 2: FASTEST DELIVERY (Speed-Optimized)  
+- Platform: {fastest_platform.upper()}
+- Withdraw: ${fastest_amount_usd}
+- Get: Rs.{fastest_net_pkr:,}
+- Delivery: {latency_data.get('hours_to_delivery', 24)} hours
+- Speed cost: Rs.{speed_cost:,} less than Path 1
 
-CONFLICT AGENT → {conflict_data.get('conflict_type', 'none').upper()} | Urgency: {conflict_data.get('urgency_level', 'low').upper()}
-  {conflict_data.get('conflict_description', 'No conflicts.')}
-  Resolution hint: "{conflict_data.get('resolution_hint', '')}"
+MARKET CONTEXT:
+- Current rate: Rs.{rate_data['live_rate']:,.2f}/USD ({rate_data['analysis']['timing_recommendation']})
+- Tax impact: WHT {tax_data.get('wht_rate_pct', 1):.0f}%
+- Market conditions: {conflict_data.get('conflict_type', 'none')}
 
-Based on ALL of the above, provide a final personalized recommendation. Be specific — name exact PKR amounts, exact platform, exact reasons. If the amounts are small or conditions unfavorable, say HOLD and explain clearly.
+INSTRUCTION: Always provide BOTH paths as options. Never recommend HOLD unless balance is under $20. Users should choose based on urgency.
 
-Return ONLY valid JSON:
+Return ONLY valid JSON (all amounts must be > 0):
 {{
-  "action": "WITHDRAW_NOW|HOLD|PARTIAL_WITHDRAW|URGENT_WITHDRAW",
-  "platform": "<platform name or null if HOLD>",
-  "amount_usd": <amount to withdraw or 0 if HOLD>,
-  "estimated_net_pkr": <after fees and WHT, or 0>,
-  "primary_reason": "<the single most important reason for this decision>",
-  "supporting_reasons": ["<reason 2>", "<reason 3>"],
-  "caution_note": "<one honest risk/limitation the user should know>",
-  "if_you_hold": "<what to watch for before next decision>",
-  "verdict_summary": "<one punchy sentence the user can remember>"
+  "max_payout_path": {{
+    "action": "WITHDRAW_NOW",
+    "platform": "{best_platform}",
+    "amount_usd": {best_amount_usd},
+    "estimated_net_pkr": {best_net_pkr},
+    "delivery_days": 5,
+    "primary_reason": "Lowest fees - get maximum rupees if you can wait",
+    "fee_cost_usd": {best_comp.get('fee_usd', 0)},
+    "caution": "Takes 3-5 business days"
+  }},
+  "fastest_path": {{
+    "action": "WITHDRAW_NOW",
+    "platform": "{fastest_platform}",
+    "destination": "{fastest_comp.get('fastest_destination', 'bank')}",
+    "amount_usd": {fastest_amount_usd},
+    "estimated_net_pkr": {fastest_net_pkr},
+    "delivery_hours": {latency_data.get('hours_to_delivery', 24)},
+    "delivery_days": {latency_data.get('days_to_delivery', 1)},
+    "primary_reason": "Fastest delivery - choose this if you need money urgently",
+    "speed_premium_cost_pkr": {speed_cost},
+    "caution": "You lose Rs.{speed_cost:,} vs max-payout path"
+  }},
+  "overall_guidance": "You have Rs.{best_net_pkr:,} available via {best_platform} in 5 days, or Rs.{fastest_net_pkr:,} via {fastest_platform} today. Choose based on urgency.",
+  "watch_triggers": ["PKR weakens below 280", "Payoneer has maintenance", "Wise adds new routes"]
 }}"""
 
     response = await client.chat.completions.create(
         model="llama-3.3-70b-versatile",
         messages=[{"role": "user", "content": prompt}],
         response_format={"type": "json_object"},
-        max_tokens=700,
+        max_tokens=900,
     )
 
     result = json.loads(response.choices[0].message.content)
+    
+    # Add metadata and ensure required top-level keys for pipeline compatibility
+    result["dual_recommendation"] = True
+    
+    # Extract from max_payout_path for top-level display
+    max_payout = result.get("max_payout_path", {})
+    result["action"] = max_payout.get("action", "WITHDRAW_NOW")
+    result["platform"] = max_payout.get("platform", best_platform)
+    result["estimated_net_pkr"] = max_payout.get("estimated_net_pkr", best_net_pkr)
+    result["amount_usd"] = max_payout.get("amount_usd", best_amount_usd)
+    result["delivered_in_hours"] = 72  # Max payout takes 3-5 days
+    result["delivered_in_days"] = 5
+    result["verdict_summary"] = result.get("overall_guidance", "See dual recommendations")
+    result["primary_reason"] = max_payout.get("primary_reason", "")
+    
     result["agent_sources"] = {
         "rate_agent": rate_data["analysis"]["timing_recommendation"],
         "fee_agent": f"Best: {best_platform}",
+        "latency_agent": f"Fastest: {fastest_platform}",
         "tax_agent": f"WHT: {tax_data.get('wht_rate_pct', 0):.0f}%",
         "conflict_agent": conflict_data.get("conflict_type", "none"),
     }
+    
     return result

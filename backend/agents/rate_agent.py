@@ -3,6 +3,7 @@ Agent 2 — Rate Intelligence Agent
 Fetches live PKR/USD from ExchangeRate-API (free, no auth).
 Generates 30-day simulated history around the live rate.
 Uses Groq llama-3.3-70b to reason about timing.
+With caching to prevent API rate limits (15-min TTL).
 """
 
 import httpx
@@ -10,25 +11,57 @@ import json
 import random
 from datetime import datetime, timedelta
 from groq import AsyncGroq
+from cache import get_cached_rate, set_cached_rate
 
 
 FALLBACK_RATE = 285.40  # fallback if API unavailable
 
 
 async def fetch_live_rate() -> dict:
-    """Fetch live PKR/USD from free ExchangeRate-API."""
+    """Fetch live PKR/USD from cache first, then ExchangeRate-API if stale."""
+    # Check if we have a fresh cached rate (within 15 minutes)
+    cached = get_cached_rate("USD_PKR")
+    if cached:
+        return {
+            "rate": cached["rate"],
+            "source": "cache (fresh)",
+            "timestamp": datetime.fromtimestamp(cached["timestamp"]).isoformat(),
+            "cache_age_seconds": int(cached["age_seconds"])
+        }
+    
+    # Cache is stale or missing, fetch from API
     try:
         async with httpx.AsyncClient(timeout=8.0) as client:
             resp = await client.get("https://open.er-api.com/v6/latest/USD")
             data = resp.json()
             if data.get("result") == "success":
                 pkr = data["rates"]["PKR"]
-                return {"rate": pkr, "source": "ExchangeRate-API", "timestamp": datetime.now().isoformat()}
-    except Exception:
-        pass
+                # Cache the fresh rate
+                set_cached_rate(pkr, "USD_PKR")
+                return {
+                    "rate": pkr,
+                    "source": "ExchangeRate-API (live)",
+                    "timestamp": datetime.now().isoformat()
+                }
+    except Exception as e:
+        print(f"API fetch failed: {e}")
+        # If API fails and cache exists (stale), use it with warning
+        cached = get_cached_rate("USD_PKR")
+        if cached:
+            return {
+                "rate": cached["rate"],
+                "source": "cache (stale - API failed)",
+                "timestamp": datetime.fromtimestamp(cached["timestamp"]).isoformat(),
+                "warning": f"Using stale cache ({int(cached['age_seconds']/60)} minutes old)"
+            }
 
-    # fallback
-    return {"rate": FALLBACK_RATE, "source": "fallback", "timestamp": datetime.now().isoformat()}
+    # Fallback: use hardcoded rate if everything fails
+    return {
+        "rate": FALLBACK_RATE,
+        "source": "fallback (API unavailable)",
+        "timestamp": datetime.now().isoformat(),
+        "warning": "Using fallback rate. Real rate may differ."
+    }
 
 
 def generate_30day_history(current_rate: float) -> list:

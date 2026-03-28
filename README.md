@@ -148,4 +148,73 @@ freelanceflow/
 - All fee schedules are hardcoded from public platform pages (Payoneer 2%, Wise ~0.41% + $3.69 fixed)
 - FBR WHT rates: filer 1%, non-filer 2% (Finance Act 2024, Section 236Y)
 - Rate data: live from ExchangeRate-API free tier; 30-day history is generated around the live rate
+
+---
+
+## Deployment
+
+### Push to Repository (With Force)
+
+```bash
+# Stage all changes
+git add .
+
+# Commit with message
+git commit -m "Production release: 6-agent pipeline, dual recommendations, advanced UI"
+
+# Force push to main (replaces existing remote content)
+git push -f origin main
+```
+
+### Production Environment Variables
+
+Create `.env` in backend folder:
+```
+GROQ_API_KEY=gsk_your_key_here
+DATABASE_PATH=./data/freelanceflow.db
+ENVIRONMENT=production
+```
+
+### Running in Production
+
+#### Backend (Gunicorn + Uvicorn)
+```bash
+cd backend
+pip install gunicorn uvicorn
+
+# Start with 4 workers
+gunicorn main:app --workers 4 --worker-class uvicorn.workers.UvicornWorker --bind 0.0.0.0:8000
+```
+
+#### Frontend (Build + Serve)
+```bash
+cd frontend
+npm run build
+# Outputs optimized build to dist/
+
+# Serve with a static server (e.g., http-server)
+npx http-server dist -p 3000
+```
+
+---
+
+## Troubleshooting
+
+| Issue | Solution |
+|-------|----------|
+| `GROQ_API_KEY not found` | Ensure `.env` file exists in backend folder with valid key |
+| WebSocket connection fails | Check backend is running (`http://localhost:8000/api/health`) |
+| `Module not found: agents` | Run from `backend/` folder, not root |
+| Vite build errors | Delete `node_modules`, run `npm install` again |
+| Database locked | Delete `data/` folder, it will auto-recreate with seed data |
+
+---
+
+## Future Enhancements
+
+- Integration with actual Payoneer/Wise APIs for real-time rates
+- Machine learning model for withdrawal pattern prediction
+- SMS/Email notifications for optimal withdrawal windows
+- Multi-currency support for non-USD earning users
+- Detailed audit logs for all agent decisions
 - No platform credentials are ever stored or requested

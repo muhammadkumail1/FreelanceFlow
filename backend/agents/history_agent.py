@@ -25,7 +25,7 @@ User Profile:
 - YTD Foreign Remittances: ${user_profile['ytd_remittances']}
 
 Recent Withdrawal History (last {len(history)} entries):
-{history}
+{json.dumps(history, indent=2)}
 
 Summarize this user's financial profile in a structured JSON format for downstream agents.
 
@@ -66,13 +66,19 @@ Return ONLY one valid JSON object with these exact keys:
 
         content = (response.choices[0].message.content or "").strip()
 
-        start = content.find("{")
-        end = content.rfind("}")
+        # Remove markdown code fences if present
+        if content.startswith("```"):
+            content = content[content.find("{"):content.rfind("}")+1]
 
-        if start == -1 or end == -1 or end <= start:
-            raise ValueError(f"History agent returned non-JSON output: {content}")
-
-        summary = json.loads(content[start:end + 1])
+        try:
+            summary = json.loads(content)
+        except json.JSONDecodeError:
+            # Last resort: try to extract JSON between first { and last }
+            start = content.find("{")
+            end = content.rfind("}")
+            if start == -1 or end == -1 or end <= start:
+                raise ValueError(f"History agent returned non-JSON output: {content}")
+            summary = json.loads(content[start:end + 1])
 
     return {
         "profile": user_profile,

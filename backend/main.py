@@ -4,10 +4,14 @@ from contextlib import asynccontextmanager
 import asyncio
 import json
 import uuid
+import os
+from dotenv import load_dotenv
 
-from models import UserProfile, PipelineRunRequest
-from database import init_db, get_user, save_user, get_pipeline_history
+from models import UserProfile, PipelineRunRequest, LoginRequest
+from database import init_db, get_user, save_user, get_pipeline_history, get_user_by_credentials
 from pipeline import run_pipeline
+
+load_dotenv()
 
 
 # Maps run_id → asyncio.Queue for WebSocket streaming
@@ -24,7 +28,7 @@ app = FastAPI(title="FreelanceFlow API", version="1.0.0", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://localhost:3000", "http://127.0.0.1:5173"],
+    allow_origins=["http://localhost:5173", "http://localhost:5174", "http://localhost:3000", "http://127.0.0.1:5173"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -56,6 +60,14 @@ async def read_user(user_id: str):
 async def read_user_history(user_id: str):
     history = await get_pipeline_history(user_id)
     return {"user_id": user_id, "history": history}
+
+
+@app.post("/api/auth/login")
+async def login(payload: LoginRequest):
+    user = await get_user_by_credentials(payload.user_id, payload.password)
+    if not user:
+        raise HTTPException(status_code=401, detail="Invalid credentials")
+    return {"message": "Login successful", "user": user}
 
 
 # ─── Pipeline Endpoints ──────────────────────────────────────────────────────

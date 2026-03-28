@@ -4,8 +4,27 @@ import {
 
 const mockRateData = Array.from({ length: 30 }, (_, i) => ({
   day: i + 1,
-  rate: 280 + Math.sin(i * 0.4) * 2.5 + i * 0.18 + Math.random() * 1.2,
+  rate: 280 + Math.sin(i * 0.35) * 2.0 + i * 0.14 + Math.random() * 0.8,
 }))
+
+const AGENT_STEPS = [
+  {
+    title: '1. History Agent',
+    details: 'Loads profile context and recent withdrawals to establish behavioral baseline.',
+  },
+  {
+    title: '2. Rate, Fee, and Tax Agents',
+    details: 'Run in parallel for market conditions, platform costs, and compliance impact.',
+  },
+  {
+    title: '3. Conflict Agent',
+    details: 'Detects contradiction patterns across intermediate recommendations.',
+  },
+  {
+    title: '4. Advisory Agent',
+    details: 'Consolidates upstream outputs into a final, explainable action.',
+  },
+]
 
 const CustomTooltip = ({ active, payload }) => {
   if (active && payload?.length) {
@@ -21,54 +40,52 @@ const CustomTooltip = ({ active, payload }) => {
   return null
 }
 
-export default function DashboardPage() {
+export default function DashboardPage({ currentUser, history = [], onOpenSetup }) {
+  const totalBalance = Object.values(currentUser?.balances || {}).reduce((a, b) => a + b, 0)
+  const filerLabel = currentUser?.fbr_status === 'filer' ? 'Filer (1% WHT)' : 'Non-filer (2% WHT)'
+
   return (
     <div>
-      {/* Hero */}
       <div className="hero-section">
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4rem', alignItems: 'center' }}>
-          <div>
-            <p className="hero-eyebrow">🇵🇰 Built for Pakistan's 4M+ Freelancers</p>
-            <h1 className="hero-title">
-              Best freelance <span className="accent">withdrawal intelligence</span> for your future.
-            </h1>
-            <p className="hero-subtitle" style={{ marginTop: '1.5rem' }}>
-              A proactive multi-agent AI that analyzes PKR/USD rates, platform fees, and FBR tax implications — and tells you exactly when and where to withdraw your earnings.
-            </p>
+        <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '2rem', alignItems: 'stretch' }}>
+          <div className="card" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+            <div>
+              <p className="hero-eyebrow">Personal Dashboard</p>
+              <h1 className="hero-title" style={{ fontSize: '2.6rem' }}>
+                {currentUser?.name}
+              </h1>
+              <p className="hero-subtitle" style={{ marginTop: '0.9rem' }}>
+                Profile-level intelligence for withdrawal timing, tax impact, and platform optimization.
+              </p>
+            </div>
 
-            <div className="stats-row" style={{ marginTop: '2.5rem' }}>
-              <div className="stat-item">
-                <span className="stat-value">4M+</span>
-                <span className="stat-label">Pakistani Freelancers</span>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '0.75rem', marginTop: '1.5rem' }}>
+              <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid var(--border)', borderRadius: 10, padding: '0.8rem' }}>
+                <p className="text-xs text-dim">User ID</p>
+                <p style={{ marginTop: 4, fontWeight: 700 }}>{currentUser?.user_id}</p>
               </div>
-              <div style={{ width: 1, height: 40, background: 'rgba(255,255,255,0.1)' }} />
-              <div className="stat-item">
-                <span className="stat-value">Rs.60B</span>
-                <span className="stat-label">Lost Annually</span>
+              <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid var(--border)', borderRadius: 10, padding: '0.8rem' }}>
+                <p className="text-xs text-dim">Tax Profile</p>
+                <p style={{ marginTop: 4, fontWeight: 700 }}>{filerLabel}</p>
               </div>
-              <div style={{ width: 1, height: 40, background: 'rgba(255,255,255,0.1)' }} />
-              <div className="stat-item">
-                <span className="stat-value">6</span>
-                <span className="stat-label">Specialized Agents</span>
+              <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid var(--border)', borderRadius: 10, padding: '0.8rem' }}>
+                <p className="text-xs text-dim">Total Balance</p>
+                <p style={{ marginTop: 4, fontWeight: 800, color: 'var(--accent)' }}>${totalBalance.toLocaleString()}</p>
               </div>
             </div>
 
-            <div style={{ display: 'flex', gap: '1rem', marginTop: '2rem' }}>
-              <button className="btn-primary" style={{ fontSize: '1rem', padding: '14px 32px' }}>
-                Run Pipeline →
-              </button>
-              <button className="btn-ghost">View Architecture</button>
+            <div style={{ display: 'flex', gap: '0.75rem', marginTop: '1.2rem' }}>
+              <button className="btn-primary" onClick={onOpenSetup}>Run Analysis</button>
+              <button className="btn-ghost" onClick={onOpenSetup}>Edit Profile</button>
             </div>
           </div>
 
-          {/* Live rate card */}
-          <div>
-            <div className="card" style={{ padding: '1.5rem' }}>
+          <div className="card" style={{ padding: '1.25rem' }}>
               <div className="flex-between mb-2">
                 <div>
                   <p className="text-xs text-dim" style={{ letterSpacing: 1, textTransform: 'uppercase' }}>Live PKR / USD</p>
                   <p style={{ fontSize: '2.2rem', fontWeight: 800, color: '#fff', letterSpacing: -1 }}>285.40</p>
-                  <span className="badge badge-complete" style={{ marginTop: 4 }}>▲ +2.3% this week</span>
+                  <span className="badge badge-complete" style={{ marginTop: 4 }}>up 2.3% this week</span>
                 </div>
                 <div style={{ textAlign: 'right' }}>
                   <p className="text-xs text-dim">Source</p>
@@ -91,82 +108,37 @@ export default function DashboardPage() {
                 </AreaChart>
               </ResponsiveContainer>
               <p className="text-xs text-dim" style={{ marginTop: 8 }}>30-day PKR/USD trend</p>
-            </div>
-          </div>
-        </div>
-
-        {/* Feature Cards */}
-        <div className="feature-cards">
-          <div className="card">
-            <p style={{ color: 'var(--accent)', fontWeight: 700, fontSize: '0.85rem', marginBottom: 8 }}>01.</p>
-            <p className="font-bold" style={{ fontSize: '1.05rem', marginBottom: 6 }}>Service for Any Expertise Level</p>
-            <p className="text-sm text-muted">Whether you're a new freelancer or a seasoned pro with Rs.5M+ remittances, FreelanceFlow personalizes every recommendation to your exact profile.</p>
-          </div>
-          <div className="card-accent">
-            <p style={{ fontWeight: 700, fontSize: '0.85rem', marginBottom: 8, color: 'rgba(0,0,0,0.6)' }}>02.</p>
-            <p className="font-bold" style={{ fontSize: '1.1rem', marginBottom: 6 }}>Multi-Agent Pipeline</p>
-            <p style={{ fontSize: '0.9rem', color: 'rgba(0,0,0,0.7)', lineHeight: 1.6 }}>Six specialized LLM agents run in parallel — Rate, Fee, Tax, Conflict, Advisory, and History — coordinated by a FastAPI orchestrator.</p>
-            <p style={{ marginTop: 12, fontWeight: 700, fontSize: '0.85rem', color: 'rgba(0,0,0,0.8)', cursor: 'pointer' }}>Learn More →</p>
-          </div>
-          <div className="card">
-            <p style={{ color: 'var(--accent)', fontWeight: 700, fontSize: '0.85rem', marginBottom: 8 }}>03.</p>
-            <p className="font-bold" style={{ fontSize: '1.05rem', marginBottom: 6 }}>FBR Tax-Aware</p>
-            <p className="text-sm text-muted">Automatically applies filer vs non-filer WHT rates (1% vs 2%), tracks your annual Rs.5M threshold, and integrates tax math into every recommendation.</p>
           </div>
         </div>
       </div>
 
-      {/* Bottom trust section */}
-      <div style={{ background: 'rgba(255,255,255,0.02)', borderTop: '1px solid var(--border)', borderBottom: '1px solid var(--border)', padding: '4rem 2.5rem' }}>
-        <div style={{ maxWidth: 1200, margin: '0 auto', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '5rem', alignItems: 'center' }}>
-          {/* Comparison table */}
-          <div>
-            <p className="text-xs text-dim" style={{ letterSpacing: 2, textTransform: 'uppercase', marginBottom: 16 }}>Why existing tools fail</p>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              {[
-                { tool: 'Google Exchange Rate', miss: 'No fees, taxes, or timing' },
-                { tool: 'Wise / Payoneer Apps', miss: 'Only shows their own rate' },
-                { tool: 'ChatGPT / LLMs', miss: 'No live data or memory' },
-                { tool: 'FBR Tax Calculator', miss: 'Isolated from withdrawal decisions' },
-                { tool: 'Manual Calculation', miss: 'Error-prone, always reactive' },
-              ].map(row => (
-                <div key={row.tool} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 14px', background: 'rgba(255,255,255,0.03)', borderRadius: 8, border: '1px solid var(--border)' }}>
-                  <span style={{ fontSize: '0.875rem', fontWeight: 500 }}>{row.tool}</span>
-                  <span style={{ fontSize: '0.8rem', color: '#ff6b6b', background: 'rgba(255,107,107,0.1)', padding: '3px 10px', borderRadius: 20 }}>{row.miss}</span>
+      <div className="section" style={{ paddingTop: 0 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+          <div className="card" style={{ padding: '1.25rem' }}>
+            <p className="text-xs text-dim" style={{ letterSpacing: 1, textTransform: 'uppercase' }}>Recent Withdrawals</p>
+            <p style={{ marginTop: 8, marginBottom: 14, fontSize: '1.1rem', fontWeight: 700 }}>Latest profile activity</p>
+            {history.length === 0 && <p className="text-sm text-muted">No historical entries available yet.</p>}
+            {history.slice(0, 5).map((row) => (
+              <div key={row.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '9px 0', borderTop: '1px solid var(--border)' }}>
+                <div>
+                  <p style={{ fontSize: '0.87rem', fontWeight: 600 }}>${row.amount_usd} via {row.platform}</p>
+                  <p className="text-xs text-dim">{row.date}</p>
                 </div>
-              ))}
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 14px', background: 'rgba(181,255,43,0.08)', borderRadius: 8, border: '1px solid rgba(181,255,43,0.3)' }}>
-                <span style={{ fontSize: '0.875rem', fontWeight: 700, color: 'var(--accent)' }}>FreelanceFlow ✓</span>
-                <span style={{ fontSize: '0.8rem', color: 'var(--accent)', background: 'rgba(181,255,43,0.12)', padding: '3px 10px', borderRadius: 20 }}>All 5 variables. Live. Personalized.</span>
+                <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Rs.{row.net_pkr?.toLocaleString()}</p>
               </div>
-            </div>
+            ))}
           </div>
 
-          {/* Trust copy */}
-          <div>
-            <div style={{ color: '#ffc832', fontSize: '1.1rem', marginBottom: 12 }}>★★★★★</div>
-            <h2 style={{ fontSize: '2rem', fontWeight: 800, lineHeight: 1.2, letterSpacing: -0.5, marginBottom: '1rem' }}>
-              Trusted financial intelligence, <span className="text-accent">anytime & anywhere.</span>
-            </h2>
-            <p className="text-muted" style={{ lineHeight: 1.7, fontSize: '0.95rem', marginBottom: '1.5rem' }}>
-              FreelanceFlow provides financial information, not financial advice. Every output shows its source, its calculation, and its limitations. The user always makes the final decision.
-            </p>
+          <div className="card" style={{ padding: '1.25rem' }}>
+            <p className="text-xs text-dim" style={{ letterSpacing: 1, textTransform: 'uppercase' }}>Architecture</p>
+            <p style={{ marginTop: 8, marginBottom: 14, fontSize: '1.1rem', fontWeight: 700 }}>How the multi-agent pipeline works</p>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              {[
-                'All rates display source and timestamp',
-                'Fee calculations are deterministic Python math',
-                'No platform credentials ever stored',
-                'Advisory outputs cite upstream agent sources',
-              ].map(item => (
-                <div key={item} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                  <span style={{ color: 'var(--accent)', fontSize: '1rem' }}>✓</span>
-                  <span className="text-sm text-muted">{item}</span>
+              {AGENT_STEPS.map((step) => (
+                <div key={step.title} style={{ padding: '0.8rem', borderRadius: 10, border: '1px solid var(--border)', background: 'rgba(255,255,255,0.02)' }}>
+                  <p style={{ fontSize: '0.86rem', color: 'var(--accent)', fontWeight: 700 }}>{step.title}</p>
+                  <p style={{ marginTop: 3, fontSize: '0.83rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>{step.details}</p>
                 </div>
               ))}
-            </div>
-            <div style={{ display: 'flex', gap: 12, marginTop: '1.5rem' }}>
-              <button className="btn-primary">Learn More →</button>
-              <button className="btn-ghost">Ask a question?</button>
             </div>
           </div>
         </div>

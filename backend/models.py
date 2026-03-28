@@ -23,11 +23,16 @@ class UserProfile(BaseModel):
     alert_threshold: float = 285.0
     preferred_platform: str = "payoneer"
     ytd_remittances: float = 0.0
+    currency: str = "USD"  # USD, CAD, EUR, GBP, AUD, etc.
 
 
 class PipelineRunRequest(BaseModel):
-    user1: UserProfile
-    user2: UserProfile
+    user: UserProfile
+
+
+class LoginRequest(BaseModel):
+    user_id: str
+    password: str
 
 
 class AgentUpdate(BaseModel):

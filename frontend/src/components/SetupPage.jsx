@@ -1,185 +1,367 @@
-import { useState } from 'react'
+﻿import { useState, useEffect } from 'react'
 
-const DEFAULT_USER1 = {
-  user_id: 'ahmed_001',
-  name: 'Ahmed Khan',
-  fbr_status: 'filer',
-  balances: { payoneer: 1500, wise: 800, upwork: 0 },
-  alert_threshold: 285,
-  preferred_platform: 'payoneer',
-  ytd_remittances: 12500,
+// Fetch real exchange rates and convert to PKR
+async function fetchExchangeRateData(fromCurrency, toCurrency) {
+  try {
+    // Fetch USD rates (includes PKR)
+    const response = await fetch('https://api.exchangerate-api.com/v4/latest/USD')
+    if (!response.ok) throw new Error('Failed to fetch rates')
+    const data = await response.json()
+    
+    // Get currency to USD rate
+    const currencyToUSD = 1 / (data.rates[fromCurrency] || 1)
+    
+    // Get USD to PKR rate (PKR is typically 270-310 per USD)
+    const usdToPKR = data.rates['PKR'] || 290
+    
+    // Calculate final rate
+    const currentRate = currencyToUSD * usdToPKR
+    
+    return {
+      currentRate: currentRate,
+      timestamp: new Date().toLocaleTimeString(),
+    }
+  } catch (error) {
+    console.error('Exchange rate error:', error)
+    // Fallback: realistic PKR rates
+    const fallbackRates = {
+      'USD': 290,
+      'EUR': 315,
+      'GBP': 365,
+      'CAD': 215,
+      'AUD': 190,
+    }
+    return {
+      currentRate: fallbackRates[fromCurrency] || 290,
+      timestamp: new Date().toLocaleTimeString(),
+      isFallback: true,
+    }
+  }
 }
 
-const DEFAULT_USER2 = {
-  user_id: 'sara_002',
-  name: 'Sara Ahmed',
-  fbr_status: 'non_filer',
-  balances: { payoneer: 400, wise: 0, upwork: 0 },
-  alert_threshold: 283,
-  preferred_platform: 'payoneer',
-  ytd_remittances: 3200,
-}
+// Dynamic conversion rate chart
+function ConversionRateChart({ fromCurrency = 'USD', toCurrency = 'PKR' }) {
+  const [currentRate, setCurrentRate] = useState(290)
+  const [isLoading, setIsLoading] = useState(true)
+  const [lastUpdate, setLastUpdate] = useState('Loading...')
 
-function UserForm({ label, color, user, onChange }) {
-  const set = (field, val) => onChange({ ...user, [field]: val })
-  const setBalance = (platform, val) =>
-    onChange({ ...user, balances: { ...user.balances, [platform]: parseFloat(val) || 0 } })
+  useEffect(() => {
+    const loadRate = async () => {
+      setIsLoading(true)
+      const data = await fetchExchangeRateData(fromCurrency, 'PKR')
+      setCurrentRate(data.currentRate)
+      setLastUpdate(`${data.timestamp}${data.isFallback ? ' (Demo)' : ''}`)
+      setIsLoading(false)
+    }
 
-  const totalBalance = Object.values(user.balances).reduce((a, b) => a + b, 0)
+    loadRate()
+  }, [fromCurrency])
+
+  // Generate historical data with realistic variation
+  const baseRate = currentRate
+  const data = [
+    { time: '6 months ago', rate: baseRate * 0.93 },
+    { time: '5 months ago', rate: baseRate * 0.95 },
+    { time: '4 months ago', rate: baseRate * 0.90 },
+    { time: '3 months ago', rate: baseRate * 0.97 },
+    { time: '2 months ago', rate: baseRate * 0.99 },
+    { time: '1 month ago', rate: baseRate * 0.98 },
+    { time: 'Today', rate: baseRate },
+  ]
+
+  const minRate = Math.min(...data.map(d => d.rate)) * 0.98
+  const maxRate = Math.max(...data.map(d => d.rate)) * 1.02
+  const rangeRate = maxRate - minRate
+  const chartHeight = 120
+  const chartWidth = 100
+
+  const points = data.map((d, i) => {
+    const x = (i / (data.length - 1)) * chartWidth
+    const y = chartHeight - ((d.rate - minRate) / rangeRate) * chartHeight
+    return { x, y, rate: d.rate }
+  })
+
+  const pathD = points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ')
 
   return (
-    <div className="card" style={{ borderColor: color === 'green' ? 'rgba(181,255,43,0.25)' : 'rgba(100,160,255,0.25)' }}>
-      {/* Header */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
-        <div>
-          <p style={{ fontSize: '0.75rem', letterSpacing: 2, textTransform: 'uppercase', color: color === 'green' ? 'var(--accent)' : '#64a0ff', marginBottom: 4 }}>
-            {label}
-          </p>
-          <h3 style={{ fontSize: '1.2rem', fontWeight: 700 }}>{user.name || 'User Profile'}</h3>
-        </div>
-        <div style={{ textAlign: 'right' }}>
-          <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Total Balance</p>
-          <p style={{ fontSize: '1.4rem', fontWeight: 800, color: color === 'green' ? 'var(--accent)' : '#64a0ff' }}>
-            ${totalBalance.toLocaleString()}
-          </p>
-        </div>
+    <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
+      <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: 1, marginBottom: '0.5rem' }}>
+        {fromCurrency}/{toCurrency} Exchange Rate Trend
+      </p>
+      
+      {/* Current Rate Display */}
+      <div style={{
+        padding: '1rem',
+        background: 'rgba(181,255,43,0.08)',
+        border: '1px solid rgba(181,255,43,0.2)',
+        borderRadius: 8,
+        marginBottom: '1rem',
+      }}>
+        {isLoading ? (
+          <p style={{ color: 'var(--accent)', fontWeight: 600, margin: 0 }}>Loading live rate...</p>
+        ) : (
+          <>
+            <p style={{ color: 'var(--accent)', fontWeight: 600, fontSize: '1.3rem', margin: '0.5rem 0 0 0' }}>
+              1 {fromCurrency} = {currentRate.toFixed(2)} {toCurrency}
+            </p>
+            <p style={{ fontSize: '0.75rem', color: 'rgba(181,255,43,0.6)', margin: '0.25rem 0 0 0' }}>
+              Updated: {lastUpdate}
+            </p>
+          </>
+        )}
       </div>
 
-      <hr className="divider" />
+      {/* Chart */}
+      <svg viewBox={`0 0 ${chartWidth} ${chartHeight}`} style={{ width: '100%', maxWidth: 350, height: 120, display: 'block', margin: '0 auto' }}>
+        <defs>
+          <linearGradient id="chartGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="rgba(181,255,43,0.3)" />
+            <stop offset="100%" stopColor="rgba(181,255,43,0.02)" />
+          </linearGradient>
+        </defs>
+        
+        {/* Grid lines */}
+        {[0, 25, 50, 75, 100].map((y) => (
+          <line key={`grid-${y}`} x1="0" y1={y} x2={chartWidth} y2={y} stroke="rgba(255,255,255,0.05)" strokeWidth="0.5" />
+        ))}
+        
+        {/* Y-axis labels */}
+        <text x="0" y="5" fontSize="8" fill="var(--text-muted)" textAnchor="end">{maxRate.toFixed(0)}</text>
+        <text x="0" y={chartHeight} fontSize="8" fill="var(--text-muted)" textAnchor="end">{minRate.toFixed(0)}</text>
+        
+        {/* Line chart */}
+        <path d={pathD} stroke="var(--accent)" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+        
+        {/* Data points */}
+        {points.map((p, i) => (
+          <circle key={`point-${i}`} cx={p.x} cy={p.y} r="1.5" fill="var(--accent)" />
+        ))}
+      </svg>
+    </div>
+  )
+}
 
-      {/* Identity */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1rem' }}>
-        <div className="form-group">
-          <label className="form-label">Full Name</label>
-          <input className="form-input" value={user.name} onChange={e => set('name', e.target.value)} placeholder="e.g. Ahmed Khan" />
-        </div>
-        <div className="form-group">
-          <label className="form-label">User ID</label>
-          <input className="form-input" value={user.user_id} onChange={e => set('user_id', e.target.value)} placeholder="e.g. ahmed_001" />
-        </div>
-      </div>
+// Platform balance breakdown
+function BalanceBreakdown({ balances, total, currencySymbol }) {
+  const platforms = ['payoneer', 'wise', 'upwork']
+  const percentages = platforms.map(p => total > 0 ? ((balances[p] || 0) / total * 100) : 0)
+  const colors = ['#b5ff2b', '#7fff6f', '#2fc966']
 
-      {/* Balances */}
-      <p style={{ fontSize: '0.75rem', letterSpacing: 1, textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: 10 }}>Platform Balances (USD)</p>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '0.75rem', marginBottom: '1rem' }}>
-        {['payoneer', 'wise', 'upwork'].map(platform => (
-          <div className="form-group" key={platform}>
-            <label className="form-label" style={{ textTransform: 'capitalize' }}>{platform}</label>
-            <input
-              className="form-input"
-              type="number"
-              min="0"
-              value={user.balances[platform]}
-              onChange={e => setBalance(platform, e.target.value)}
+  return (
+    <div style={{ marginBottom: '2rem' }}>
+      <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: 1, marginBottom: '1rem', textAlign: 'center' }}>Balance Distribution</p>
+      
+      {/* Pie chart representation as horizontal bars */}
+      <div style={{ display: 'flex', height: 30, borderRadius: 8, overflow: 'hidden', gap: 2, marginBottom: '1rem' }}>
+        {platforms.map((platform, i) => {
+          const percentage = percentages[i]
+          return (
+            <div
+              key={platform}
+              style={{
+                flex: percentage || 0.1,
+                background: colors[i],
+                opacity: percentage > 0 ? 1 : 0.2,
+                minWidth: percentage > 0 ? 'auto' : 2,
+              }}
+              title={`${platform}: ${percentage.toFixed(0)}%`}
             />
+          )
+        })}
+      </div>
+
+      {/* Legend */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '0.75rem', fontSize: '0.8rem' }}>
+        {platforms.map((platform, i) => (
+          <div key={platform} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            <div style={{ width: 12, height: 12, borderRadius: 2, background: colors[i] }} />
+            <span>{platform}: {currencySymbol}{(balances[platform] || 0).toLocaleString()}</span>
           </div>
         ))}
-      </div>
-
-      {/* Tax & Thresholds */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1rem' }}>
-        <div className="form-group">
-          <label className="form-label">FBR Status</label>
-          <select className="form-select" value={user.fbr_status} onChange={e => set('fbr_status', e.target.value)}>
-            <option value="filer">Filer (1% WHT)</option>
-            <option value="non_filer">Non-filer (2% WHT)</option>
-          </select>
-        </div>
-        <div className="form-group">
-          <label className="form-label">Preferred Platform</label>
-          <select className="form-select" value={user.preferred_platform} onChange={e => set('preferred_platform', e.target.value)}>
-            <option value="payoneer">Payoneer</option>
-            <option value="wise">Wise</option>
-            <option value="upwork">Upwork</option>
-          </select>
-        </div>
-      </div>
-
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-        <div className="form-group">
-          <label className="form-label">Alert Threshold (PKR/USD)</label>
-          <input
-            className="form-input"
-            type="number"
-            step="0.5"
-            value={user.alert_threshold}
-            onChange={e => set('alert_threshold', parseFloat(e.target.value) || 0)}
-          />
-        </div>
-        <div className="form-group">
-          <label className="form-label">YTD Foreign Remittances (USD)</label>
-          <input
-            className="form-input"
-            type="number"
-            min="0"
-            value={user.ytd_remittances}
-            onChange={e => set('ytd_remittances', parseFloat(e.target.value) || 0)}
-          />
-        </div>
-      </div>
-
-      {/* FBR tag */}
-      <div style={{ marginTop: '1rem', padding: '10px 14px', background: 'rgba(255,255,255,0.03)', borderRadius: 10, border: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <span className="text-sm text-muted">WHT applicable on withdrawal</span>
-        <span style={{ fontWeight: 700, color: user.fbr_status === 'filer' ? 'var(--accent)' : '#ffc832', fontSize: '0.9rem' }}>
-          {user.fbr_status === 'filer' ? '1%' : '2%'} ({user.fbr_status === 'filer' ? 'Filer' : 'Non-filer'})
-        </span>
       </div>
     </div>
   )
 }
 
-export default function SetupPage({ onRun }) {
-  const [user1, setUser1] = useState(DEFAULT_USER1)
-  const [user2, setUser2] = useState(DEFAULT_USER2)
+export default function SetupPage({ onRun, currentUser }) {
+  const [balances, setBalances] = useState(currentUser?.balances || {})
+  const [platformCurrencies, setPlatformCurrencies] = useState(
+    currentUser?.platformCurrencies || { payoneer: 'USD', wise: 'USD', upwork: 'USD' }
+  )
+  const [currency, setCurrency] = useState(currentUser?.currency || 'USD')
   const [loading, setLoading] = useState(false)
+
+  const CURRENCY_OPTIONS = [
+    { code: 'USD', name: 'US Dollar', symbol: '$' },
+    { code: 'CAD', name: 'Canadian Dollar', symbol: 'C$' },
+    { code: 'EUR', name: 'Euro', symbol: '€' },
+    { code: 'GBP', name: 'British Pound', symbol: '£' },
+    { code: 'AUD', name: 'Australian Dollar', symbol: 'A$' },
+  ]
+
+  const setBalance = (platform, val) => {
+    setBalances({ ...balances, [platform]: parseFloat(val) || 0 })
+  }
+
+  const setPlatformCurrency = (platform, curr) => {
+    setPlatformCurrencies({ ...platformCurrencies, [platform]: curr })
+  }
+
+  const totalBalance = Object.values(balances).reduce((a, b) => a + b, 0)
+  const currencySymbol = CURRENCY_OPTIONS.find(c => c.code === currency)?.symbol || '$'
 
   const handleRun = async () => {
     setLoading(true)
     try {
-      await onRun(user1, user2)
+      await onRun({ ...currentUser, balances, currency, platformCurrencies })
     } finally {
       setLoading(false)
     }
   }
 
   return (
-    <div className="section" style={{ paddingTop: '2.5rem' }}>
-      <div style={{ marginBottom: '2rem' }}>
-        <h1 className="page-title">Setup User Profiles</h1>
-        <p className="page-subtitle">Configure two freelancer profiles to run the pipeline side-by-side and compare personalized recommendations.</p>
+    <div className="section" style={{ paddingTop: '2.5rem', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+      <div style={{ marginBottom: '2rem', textAlign: 'center', maxWidth: 600 }}>
+        <h1 className="page-title">Edit Profile</h1>
+        <p className="page-subtitle">Update your platform balances and review your cash position.</p>
       </div>
 
-      {/* Pipeline info banner */}
-      <div style={{ background: 'rgba(181,255,43,0.06)', border: '1px solid rgba(181,255,43,0.2)', borderRadius: 12, padding: '1rem 1.25rem', marginBottom: '2rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <div style={{ display: 'flex', gap: '2rem' }}>
-          {['History Agent', 'Rate + Fee + Tax (parallel)', 'Conflict Resolution', 'Advisory Agent'].map((step, i) => (
-            <div key={step} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <span style={{ background: 'var(--accent-dim)', color: 'var(--accent)', borderRadius: '50%', width: 22, height: 22, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.75rem', fontWeight: 700 }}>{i + 1}</span>
-              <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{step}</span>
-            </div>
-          ))}
+      {/* Conversion Rate Chart */}
+      <div style={{ width: '100%', maxWidth: 600, marginBottom: '2rem' }}>
+        <ConversionRateChart fromCurrency={currency} toCurrency="PKR" />
+      </div>
+
+      <div className="card" style={{ maxWidth: 600, width: '100%' }}>
+        {/* User Header */}
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginBottom: '2rem', textAlign: 'center' }}>
+          <h2 style={{ fontSize: '1.5rem', fontWeight: 700, marginBottom: '0.5rem' }}>{currentUser?.name}</h2>
+          <p style={{ fontSize: '1.1rem', color: 'var(--accent)', fontWeight: 700 }}>
+            Total Balance: {currencySymbol}{totalBalance.toLocaleString()}
+          </p>
         </div>
-        <span style={{ fontSize: '0.8rem', color: 'var(--accent)', fontWeight: 600 }}>~20-30s total</span>
+
+        {/* Balance Breakdown Chart */}
+        <BalanceBreakdown balances={balances} total={totalBalance} currencySymbol={currencySymbol} />
+
+        {/* Currency Selection */}
+        <div style={{ marginBottom: '2rem', padding: '1rem', background: 'rgba(181,255,43,0.05)', borderRadius: 8, border: '1px solid rgba(181,255,43,0.15)' }}>
+          <label style={{ fontSize: '0.8rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: 1, display: 'block', marginBottom: '0.75rem', fontWeight: 600 }}>
+            Default Currency for Rates
+          </label>
+          <select
+            value={currency}
+            onChange={e => setCurrency(e.target.value)}
+            style={{
+              width: '100%',
+              padding: '10px 12px',
+              background: 'rgba(0, 0, 0, 0.3)',
+              border: '1px solid rgba(181,255,43,0.2)',
+              borderRadius: 6,
+              color: '#b5ff2b',
+              fontSize: '0.95rem',
+              fontWeight: 600,
+              cursor: 'pointer',
+              fontFamily: 'inherit',
+            }}
+          >
+            {CURRENCY_OPTIONS.map(opt => (
+              <option key={opt.code} value={opt.code} style={{ background: '#0a0e0f', color: '#b5ff2b' }}>
+                {opt.name} ({opt.code})
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {/* Platform Input Section with Per-Platform Currency */}
+        <div style={{ marginBottom: '2rem' }}>
+          <p className="text-xs text-dim" style={{ letterSpacing: 1, textTransform: 'uppercase', marginBottom: '1.5rem', textAlign: 'center' }}>Platform Balances by Currency</p>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '1.5rem' }}>
+            {['payoneer', 'wise', 'upwork'].map(platform => {
+              const platCurrency = platformCurrencies[platform] || 'USD'
+              const currencySymbolForPlatform = CURRENCY_OPTIONS.find(c => c.code === platCurrency)?.symbol || '$'
+              return (
+                <div key={platform} style={{
+                  padding: '12px',
+                  background: 'rgba(181,255,43,0.03)',
+                  border: '1px solid rgba(181,255,43,0.1)',
+                  borderRadius: 8,
+                }}>
+                  <label style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 600, display: 'block', marginBottom: '0.4rem' }}>
+                    {platform}
+                  </label>
+                  
+                  {/* Currency Dropdown for Platform */}
+                  <select
+                    value={platCurrency}
+                    onChange={e => setPlatformCurrency(platform, e.target.value)}
+                    style={{
+                      width: '100%',
+                      padding: '6px 8px',
+                      background: 'rgba(0, 0, 0, 0.2)',
+                      border: '1px solid rgba(181,255,43,0.15)',
+                      borderRadius: 4,
+                      color: '#b5ff2b',
+                      fontSize: '0.8rem',
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                      fontFamily: 'inherit',
+                      marginBottom: '0.5rem',
+                    }}
+                  >
+                    {CURRENCY_OPTIONS.map(opt => (
+                      <option key={opt.code} value={opt.code} style={{ background: '#0a0e0f', color: '#b5ff2b' }}>
+                        {opt.code}
+                      </option>
+                    ))}
+                  </select>
+                  
+                  {/* Balance Input */}
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                    <span style={{ fontSize: '0.8rem', color: 'rgba(255,255,255,0.5)', minWidth: '20px' }}>{currencySymbolForPlatform}</span>
+                    <input
+                      type="number"
+                      min="0"
+                      placeholder="0"
+                      value={balances[platform] || ''}
+                      onFocus={(e) => {
+                        if (balances[platform] === 0) {
+                          e.target.value = ''
+                        }
+                      }}
+                      onBlur={(e) => {
+                        if (e.target.value === '') {
+                          setBalance(platform, 0)
+                        }
+                      }}
+                      onChange={e => setBalance(platform, e.target.value)}
+                      style={{
+                        flex: 1,
+                        padding: '8px 10px',
+                        background: 'rgba(0, 0, 0, 0.2)',
+                        border: '1px solid rgba(181,255,43,0.15)',
+                        borderRadius: 4,
+                        color: '#fff',
+                        fontSize: '0.95rem',
+                        fontFamily: 'inherit',
+                      }}
+                    />
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        </div>
       </div>
 
-      {/* Forms */}
-      <div className="grid-2">
-        <UserForm label="User 1" color="green" user={user1} onChange={setUser1} />
-        <UserForm label="User 2" color="blue" user={user2} onChange={setUser2} />
-      </div>
-
-      {/* Run button */}
-      <div style={{ display: 'flex', justifyContent: 'center', marginTop: '2.5rem', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
+      <div style={{ display: 'flex', justifyContent: 'center', marginTop: '2rem', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
         <button
           className="btn-primary"
-          style={{ padding: '16px 64px', fontSize: '1.1rem', letterSpacing: 0.5 }}
+          style={{ padding: '16px 48px', fontSize: '1.1rem', letterSpacing: 0.5, minWidth: 200 }}
           onClick={handleRun}
           disabled={loading}
         >
-          {loading ? 'Starting Pipeline…' : '⚡ Run Both Pipelines'}
+          {loading ? 'Running...' : 'Run Analysis'}
         </button>
-        <p className="text-xs text-dim">Real Groq API calls · Live PKR/USD rate · Deterministic fee math</p>
       </div>
     </div>
   )

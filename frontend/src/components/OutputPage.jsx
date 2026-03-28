@@ -48,39 +48,6 @@ function RateChart({ data30d, action }) {
   )
 }
 
-function HistorySavingsChart({ history }) {
-  if (!history?.length) return null
-  const data = history.slice(0, 5).reverse().map(h => ({
-    date: h.date?.slice(5),
-    savings: h.savings_vs_alt || 0,
-    followed: h.recommendation_followed,
-  }))
-  return (
-    <ResponsiveContainer width="100%" height={80}>
-      <BarChart data={data} margin={{ top: 0, right: 0, left: 0, bottom: 0 }}>
-        <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
-        <XAxis dataKey="date" tick={{ fontSize: 10, fill: 'rgba(255,255,255,0.4)' }} />
-        <YAxis hide />
-        <Tooltip
-          content={({ active, payload }) =>
-            active && payload?.length
-              ? <div style={{ background: '#111', border: '1px solid rgba(181,255,43,0.3)', borderRadius: 6, padding: '5px 10px' }}>
-                  <p style={{ color: '#b5ff2b', fontWeight: 700, fontSize: '0.8rem' }}>Rs.{Math.abs(payload[0].value).toLocaleString()}</p>
-                </div>
-              : null
-          }
-        />
-        <ReferenceLine y={0} stroke="rgba(255,255,255,0.15)" />
-        <Bar dataKey="savings" radius={[4, 4, 0, 0]}>
-          {data.map((entry, i) => (
-            <Cell key={i} fill={entry.savings >= 0 ? '#b5ff2b' : '#ff4444'} fillOpacity={0.8} />
-          ))}
-        </Bar>
-      </BarChart>
-    </ResponsiveContainer>
-  )
-}
-
 function FeeComparisonBlock({ feeData }) {
   if (!feeData?.platform_comparisons?.length) return null
   return (
@@ -109,6 +76,64 @@ function FeeComparisonBlock({ feeData }) {
   )
 }
 
+function DualRecommendationCard({ advisory, color }) {
+  const maxPayout = advisory?.max_payout_path || {}
+  const fastest = advisory?.fastest_path || {}
+  
+  if (!advisory?.dual_recommendation) return null
+  
+  return (
+    <div className="card" style={{ padding: '1rem', marginBottom: '1rem' }}>
+      <p className="text-xs text-dim" style={{ letterSpacing: 1, textTransform: 'uppercase', marginBottom: 12 }}>Your Options</p>
+      
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+        {/* Max Payout Option */}
+        <div style={{
+          padding: '12px',
+          borderRadius: 8,
+          border: '2px solid rgba(181,255,43,0.3)',
+          backgroundColor: 'rgba(181,255,43,0.05)',
+        }}>
+          <p style={{ fontSize: '0.75rem', color: '#888', marginBottom: 4, textTransform: 'uppercase' }}>Maximum Rupees</p>
+          <p style={{ fontSize: '1.3rem', fontWeight: 800, color: '#b5ff2b', marginBottom: 8 }}>
+            Rs.{(maxPayout.estimated_net_pkr || 0).toLocaleString()}
+          </p>
+          <div style={{ fontSize: '0.8rem', color: 'rgba(255,255,255,0.7)', lineHeight: 1.5 }}>
+            <p>✓ Via <strong>{maxPayout.platform?.toUpperCase()}</strong></p>
+            <p>{maxPayout.delivery_days || 5} business days</p>
+            <p style={{ fontSize: '0.75rem', color: '#888', marginTop: 4 }}>{maxPayout.primary_reason}</p>
+          </div>
+        </div>
+        
+        {/* Fastest Option */}
+        <div style={{
+          padding: '12px',
+          borderRadius: 8,
+          border: '2px solid rgba(255, 152, 0, 0.3)',
+          backgroundColor: 'rgba(255, 152, 0, 0.05)',
+        }}>
+          <p style={{ fontSize: '0.75rem', color: '#888', marginBottom: 4, textTransform: 'uppercase' }}>Fastest Delivery</p>
+          <p style={{ fontSize: '1.3rem', fontWeight: 800, color: '#ff9800', marginBottom: 8 }}>
+            Rs.{(fastest.estimated_net_pkr || 0).toLocaleString()}
+          </p>
+          <div style={{ fontSize: '0.8rem', color: 'rgba(255,255,255,0.7)', lineHeight: 1.5 }}>
+            <p>✓ Via <strong>{fastest.platform?.toUpperCase()}</strong></p>
+            <p>{fastest.delivery_hours || fastest.delivery_days} hrs</p>
+            {fastest.speed_premium_cost_pkr > 0 && (
+              <p style={{ fontSize: '0.75rem', color: '#ffc832' }}>Costs Rs.{fastest.speed_premium_cost_pkr?.toLocaleString()} extra</p>
+            )}
+            <p style={{ fontSize: '0.75rem', color: '#888', marginTop: 4 }}>{fastest.primary_reason}</p>
+          </div>
+        </div>
+      </div>
+      
+      <p style={{ fontSize: '0.8rem', color: 'rgba(255,255,255,0.6)', marginTop: 12, paddingTop: 12, borderTop: '1px solid rgba(255,255,255,0.1)' }}>
+        Choose based on urgency: {advisory.overall_guidance || 'Max payout if you can wait, fastest if you need money now.'}
+      </p>
+    </div>
+  )
+}
+
 function UserResultCard({ result, color, accentClass }) {
   if (!result) return (
     <div className="card" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 400 }}>
@@ -120,10 +145,10 @@ function UserResultCard({ result, color, accentClass }) {
   const action = advisory?.action || 'HOLD'
   const verdictCls = VerdictClass(action)
 
-  return (
+      return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
       {/* Verdict */}
-      <div className={`verdict-card ${verdictCls}`}>
+      <div className={`verdict-card ${verdictCls}`} style={{ margin: '0 auto', width: '100%', maxWidth: 600 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 }}>
           <div>
             <p className="text-xs text-dim" style={{ marginBottom: 4, letterSpacing: 1 }}>{user_profile?.name?.toUpperCase()} · {user_profile?.fbr_status?.replace('_', '-').toUpperCase()}</p>
@@ -140,26 +165,31 @@ function UserResultCard({ result, color, accentClass }) {
         </p>
       </div>
 
+      {/* Dual Recommendation Card */}
+      <div style={{ margin: '0 auto', width: '100%', maxWidth: 600 }}>
+        <DualRecommendationCard advisory={advisory} color={color} />
+      </div>
+
       {/* Rate chart */}
       {rate_data?.history_30d && (
-        <div className="card" style={{ padding: '1rem' }}>
+        <div className="card" style={{ padding: '1rem', margin: '0 auto', width: '100%', maxWidth: 600 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
             <p style={{ fontSize: '0.8rem', fontWeight: 600 }}>30-Day PKR/USD</p>
             <div style={{ display: 'flex', gap: 12 }}>
               <span style={{ fontSize: '0.8rem', color }}>Rs.{rate_data.live_rate}</span>
               <span className={`badge badge-${rate_data.analysis?.trend_direction === 'rising' ? 'complete' : 'pending'}`} style={{ fontSize: '0.7rem', padding: '2px 8px' }}>
-                {rate_data.analysis?.trend_direction === 'rising' ? '▲' : '▼'} {rate_data.analysis?.trend_direction}
+                {rate_data.analysis?.trend_direction}
               </span>
             </div>
           </div>
           <RateChart data30d={rate_data.history_30d} action={action} />
-          <div style={{ display: 'flex', gap: 16, marginTop: 8 }}>
+          <div style={{ display: 'flex', gap: 16, marginTop: 8, justifyContent: 'center' }}>
             {[
               ['7d avg', `Rs.${rate_data.stats?.avg_7d}`],
               ['30d avg', `Rs.${rate_data.stats?.avg_30d}`],
               ['30d high', `Rs.${rate_data.stats?.max_30d}`],
             ].map(([label, val]) => (
-              <div key={label}>
+              <div key={label} style={{ textAlign: 'center' }}>
                 <p className="text-xs text-dim">{label}</p>
                 <p style={{ fontSize: '0.8rem', fontWeight: 600 }}>{val}</p>
               </div>
@@ -169,8 +199,8 @@ function UserResultCard({ result, color, accentClass }) {
       )}
 
       {/* Numbers breakdown */}
-      <div className="card" style={{ padding: '1rem' }}>
-        <p className="text-xs text-dim" style={{ letterSpacing: 1, textTransform: 'uppercase', marginBottom: 10 }}>Breakdown</p>
+      <div className="card" style={{ padding: '1rem', margin: '0 auto', width: '100%', maxWidth: 600 }}>
+        <p className="text-xs text-dim" style={{ letterSpacing: 1, textTransform: 'uppercase', marginBottom: 10, textAlign: 'center' }}>Breakdown</p>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
           {[
             { label: 'Live Rate', value: `Rs.${rate_data?.live_rate}`, highlight: false },
@@ -196,16 +226,16 @@ function UserResultCard({ result, color, accentClass }) {
 
       {/* Fee comparison */}
       {fee_data && (
-        <div className="card" style={{ padding: '1rem' }}>
+        <div className="card" style={{ padding: '1rem', margin: '0 auto', width: '100%', maxWidth: 600 }}>
           <FeeComparisonBlock feeData={fee_data} />
         </div>
       )}
 
       {/* Conflict */}
       {conflict_data && (
-        <div className={conflict_data.has_conflict ? 'conflict-box' : 'align-box'}>
+        <div className={conflict_data.has_conflict ? 'conflict-box' : 'align-box'} style={{ margin: '0 auto', width: '100%', maxWidth: 600 }}>
           <p style={{ fontWeight: 700, fontSize: '0.85rem', marginBottom: 6, color: conflict_data.has_conflict ? '#ffa040' : 'var(--accent)' }}>
-            {conflict_data.has_conflict ? `⚠ Conflict: ${conflict_data.conflict_type?.replace(/_/g, ' ')}` : '✓ Agents Aligned'}
+            {conflict_data.has_conflict ? `Conflict: ${conflict_data.conflict_type?.replace(/_/g, ' ')}` : 'Agents Aligned'}
           </p>
           <p className="text-xs text-muted">{conflict_data.conflict_description}</p>
         </div>
@@ -213,8 +243,8 @@ function UserResultCard({ result, color, accentClass }) {
 
       {/* Advisory reasons */}
       {advisory?.supporting_reasons?.length > 0 && (
-        <div className="card" style={{ padding: '1rem' }}>
-          <p className="text-xs text-dim" style={{ letterSpacing: 1, textTransform: 'uppercase', marginBottom: 8 }}>Agent Reasoning</p>
+        <div className="card" style={{ padding: '1rem', margin: '0 auto', width: '100%', maxWidth: 600 }}>
+          <p className="text-xs text-dim" style={{ letterSpacing: 1, textTransform: 'uppercase', marginBottom: 8, textAlign: 'center' }}>Agent Reasoning</p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
             <p style={{ fontSize: '0.875rem', lineHeight: 1.6, color: 'rgba(255,255,255,0.8)' }}>
               <span style={{ color, fontWeight: 600 }}>Primary: </span>{advisory.primary_reason}
@@ -226,26 +256,9 @@ function UserResultCard({ result, color, accentClass }) {
             ))}
             {advisory.caution_note && (
               <p style={{ fontSize: '0.8rem', color: '#ffc832', marginTop: 4, background: 'rgba(255,200,50,0.08)', padding: '6px 10px', borderRadius: 6 }}>
-                ⚠ {advisory.caution_note}
+                Caution: {advisory.caution_note}
               </p>
             )}
-          </div>
-        </div>
-      )}
-
-      {/* History savings */}
-      {withdrawal_history?.length > 0 && (
-        <div className="card" style={{ padding: '1rem' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 10 }}>
-            <p style={{ fontWeight: 600, fontSize: '0.875rem' }}>Withdrawal History</p>
-            <span style={{ color, fontWeight: 700, fontSize: '0.85rem' }}>
-              Total saved: Rs.{withdrawal_history.reduce((a, h) => a + (h.savings_vs_alt > 0 ? h.savings_vs_alt : 0), 0).toLocaleString()}
-            </span>
-          </div>
-          <HistorySavingsChart history={withdrawal_history} />
-          <div style={{ display: 'flex', gap: 16, marginTop: 8, fontSize: '0.75rem', color: 'rgba(255,255,255,0.4)' }}>
-            <span style={{ color: '#b5ff2b55' }}>■</span> Saved vs alternative
-            <span style={{ color: '#ff444455' }}>■</span> Suboptimal choice
           </div>
         </div>
       )}
@@ -253,37 +266,30 @@ function UserResultCard({ result, color, accentClass }) {
   )
 }
 
-export default function OutputPage({ results, user1Id, user2Id }) {
-  const result1 = results?.[user1Id]
-  const result2 = results?.[user2Id]
-
-  if (!result1 && !result2) {
+export default function OutputPage({ result }) {
+  if (!result) {
     return (
       <div className="section" style={{ paddingTop: '3rem', textAlign: 'center' }}>
-        <p style={{ fontSize: '3rem', marginBottom: 12 }}>🎯</p>
         <h2 className="page-title">No Results Yet</h2>
-        <p className="page-subtitle" style={{ marginTop: 8 }}>Run the pipeline from the Setup tab first.</p>
+        <p className="page-subtitle" style={{ marginTop: 8 }}>Run the pipeline from the Edit Profile tab.</p>
       </div>
     )
   }
 
   return (
-    <div className="section" style={{ paddingTop: '2.5rem' }}>
-      <div style={{ marginBottom: '2rem' }}>
-        <h1 className="page-title">Pipeline Output</h1>
-        <p className="page-subtitle">Personalized recommendations generated from live data. Same pipeline, same market, different outcomes.</p>
+    <div className="section" style={{ paddingTop: '2.5rem', maxWidth: 900, margin: '0 auto' }}>
+      <div style={{ marginBottom: '2rem', textAlign: 'center' }}>
+        <h1 className="page-title">Analysis Results</h1>
+        <p className="page-subtitle">Your withdrawal strategy recommendation based on live market data and compliance rules.</p>
       </div>
 
-      {/* Side-by-side */}
-      <div className="grid-2">
-        <UserResultCard result={result1} color="#b5ff2b" accentClass="verdict-withdraw" />
-        <UserResultCard result={result2} color="#64a0ff" accentClass="verdict-hold" />
-      </div>
+      {/* Single result card */}
+      <UserResultCard result={result} color="#b5ff2b" accentClass="verdict-withdraw" />
 
       {/* Disclaimer */}
-      <div style={{ marginTop: '2rem', padding: '1rem 1.25rem', background: 'rgba(255,255,255,0.02)', border: '1px solid var(--border)', borderRadius: 12 }}>
+      <div style={{ marginTop: '2rem', padding: '1rem 1.25rem', background: 'rgba(255,255,255,0.02)', border: '1px solid var(--border)', borderRadius: 12, textAlign: 'center' }}>
         <p className="text-xs text-dim" style={{ lineHeight: 1.7 }}>
-          <strong style={{ color: 'rgba(255,255,255,0.5)' }}>Responsible AI Notice:</strong> FreelanceFlow provides financial information, not financial advice. All rates display source and timestamp. Tax information should be verified with a qualified professional. Fee calculations are deterministic Python math — no LLM involved. The user makes all final decisions.
+          <strong style={{ color: 'rgba(255,255,255,0.5)' }}>Responsible AI Notice:</strong> FreelanceFlow provides financial information, not financial advice. All rates display source and timestamp. Tax information should be verified with a qualified professional. Fee calculations are deterministic Python math — no LLM involved. You make all final decisions.
         </p>
       </div>
     </div>

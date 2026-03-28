@@ -44,7 +44,7 @@ async def _use_shared_rate(shared_rate_data: dict):
 
 
 async def run_single_user_pipeline(user_profile: dict, shared_rate_data: dict, callback, run_id: str, groq_api_key: str) -> dict:
-    from agents import history_agent, rate_agent, fee_agent, tax_agent, conflict_agent, advisory_agent
+    from agents import history_agent, rate_agent, fee_agent, latency_agent, tax_agent, conflict_agent, advisory_agent
 
     uid = user_profile["user_id"]
     uname = user_profile["name"]
@@ -115,6 +115,27 @@ async def run_single_user_pipeline(user_profile: dict, shared_rate_data: dict, c
         await _emit(callback, run_id, uid, uname, "Fee Optimizer Agent", 2, "error", {"error": str(e)})
         raise
 
+    # ─── Agent 2.5: Latency Intelligence ────────────────────────────
+    await _emit(callback, run_id, uid, uname, "Latency Intelligence Agent", 2.5, "running")
+    try:
+        latency_result = await latency_agent.run(history_ctx, fee_result)
+        await _emit(
+            callback,
+            run_id,
+            uid,
+            uname,
+            "Latency Intelligence Agent",
+            2.5,
+            "complete",
+            {
+                "fastest_platform": latency_result["fastest_platform"],
+                "hours_to_delivery": latency_result["hours_to_delivery"],
+            },
+        )
+    except Exception as e:
+        await _emit(callback, run_id, uid, uname, "Latency Intelligence Agent", 2.5, "error", {"error": str(e)})
+        raise
+
     # ─── Agent 4: Tax ───────────────────────────────────────────────
     await _emit(callback, run_id, uid, uname, "Tax & Compliance Agent", 3, "running")
     try:
@@ -164,6 +185,7 @@ async def run_single_user_pipeline(user_profile: dict, shared_rate_data: dict, c
             history_ctx,
             rate_result,
             fee_result,
+            latency_result,
             tax_result,
             conflict_result,
             groq_api_key,
@@ -196,6 +218,7 @@ async def run_single_user_pipeline(user_profile: dict, shared_rate_data: dict, c
             "analysis": rate_result["analysis"],
         },
         "fee_data": fee_result,
+        "latency_data": latency_result,
         "tax_data": tax_result,
         "conflict_data": conflict_result,
         "advisory": advisory_result,
@@ -206,59 +229,58 @@ async def run_single_user_pipeline(user_profile: dict, shared_rate_data: dict, c
 
 
 async def run_pipeline(request, callback, run_id: str):
-    """Run pipelines for both users concurrently."""
-    groq_api_key = os.getenv("GROQ_API_KEY", "")
-    if not groq_api_key:
-        await callback({"type": "error", "message": "GROQ_API_KEY not set in .env"})
-        return
+    """Run pipeline for a single user."""
+    try:
+        groq_api_key = os.getenv("GROQ_API_KEY", "")
+        if not groq_api_key:
+            await callback(
+                {
+                    "type": "pipeline_error",
+                    "run_id": run_id,
+                    "error": {"config": "GROQ_API_KEY not set in .env"},
+                }
+            )
+            return
 
-    # Shared state so second user reuses rate fetch
-    shared_rate_data = {"done": False, "data": None}
+        # Shared state for rate data
+        shared_rate_data = {"done": False, "data": None}
 
-    user1_dict = request.user1.model_dump()
-    user2_dict = request.user2.model_dump()
+        user_dict = request.user.model_dump()
+        user_dict["fbr_status"] = request.user.fbr_status.value
+        user_dict["balances"] = request.user.balances.model_dump()
 
-    # Convert enums to strings
-    user1_dict["fbr_status"] = request.user1.fbr_status.value
-    user1_dict["balances"] = request.user1.balances.model_dump()
-    user2_dict["fbr_status"] = request.user2.fbr_status.value
-    user2_dict["balances"] = request.user2.balances.model_dump()
+        result = await run_single_user_pipeline(user_dict, shared_rate_data, callback, run_id, groq_api_key)
 
-    results = await asyncio.gather(
-        run_single_user_pipeline(user1_dict, shared_rate_data, callback, run_id, groq_api_key),
-        run_single_user_pipeline(user2_dict, shared_rate_data, callback, run_id, groq_api_key),
-        return_exceptions=True,
-    )
+        if isinstance(result, Exception):
+            final_results = {}
+            errors = {user_dict["user_id"]: str(result)}
+        else:
+            final_results = {user_dict["user_id"]: result}
+            errors = {}
 
-    result1, result2 = results
-    final_results = {}
-    errors = {}
-
-    if isinstance(result1, Exception):
-        errors[user1_dict["user_id"]] = str(result1)
-    else:
-        final_results[user1_dict["user_id"]] = result1
-
-    if isinstance(result2, Exception):
-        errors[user2_dict["user_id"]] = str(result2)
-    else:
-        final_results[user2_dict["user_id"]] = result2
-
-    if final_results:
-        await callback(
-            {
-                "type": "pipeline_complete",
-                "run_id": run_id,
-                "results": final_results,
-                "errors": errors,
-                "timestamp": datetime.now().isoformat(),
-            }
-        )
-    else:
+        if final_results:
+            await callback(
+                {
+                    "type": "pipeline_complete",
+                    "run_id": run_id,
+                    "results": final_results,
+                    "errors": errors,
+                    "timestamp": datetime.now().isoformat(),
+                }
+            )
+        else:
+            await callback(
+                {
+                    "type": "pipeline_error",
+                    "run_id": run_id,
+                    "error": errors,
+                }
+            )
+    except Exception as e:
         await callback(
             {
                 "type": "pipeline_error",
                 "run_id": run_id,
-                "error": errors,
+                "error": {"system": str(e)},
             }
         )

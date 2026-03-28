@@ -53,6 +53,7 @@ async def seed_demo_data() -> None:
             "alert_threshold": 285.0,
             "preferred_platform": "payoneer",
             "ytd_remittances": 12500.0,
+            "currency": "USD",
             "created_at": datetime.utcnow().isoformat(),
         },
         {
@@ -64,6 +65,7 @@ async def seed_demo_data() -> None:
             "alert_threshold": 283.0,
             "preferred_platform": "payoneer",
             "ytd_remittances": 3200.0,
+            "currency": "USD",
             "created_at": datetime.utcnow().isoformat(),
         },
     ]
@@ -189,6 +191,7 @@ async def save_user(profile: Any) -> None:
         "alert_threshold": profile.alert_threshold,
         "preferred_platform": profile.preferred_platform,
         "ytd_remittances": profile.ytd_remittances,
+        "currency": getattr(profile, "currency", "USD"),
         "created_at": datetime.utcnow().isoformat(),
     }
 
