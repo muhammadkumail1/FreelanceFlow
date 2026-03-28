@@ -1,0 +1,15 @@
+{
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "framework": "vite",
+  "env": {
+    "VITE_API_BASE": {
+      "description": "Backend API endpoint (Render URL)",
+      "required": false
+    },
+    "VITE_WS_BASE": {
+      "description": "WebSocket endpoint (Render URL with wss://)",
+      "required": false
+    }
+  }
+}

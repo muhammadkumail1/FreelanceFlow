@@ -26,9 +26,18 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="FreelanceFlow API", version="1.0.0", lifespan=lifespan)
 
+# Configure CORS for development and production
+dev_origins = ["http://localhost:5173", "http://localhost:5174", "http://localhost:3000", "http://127.0.0.1:5173"]
+prod_origins = ["https://*.vercel.app"]  # Allow all Vercel deployments
+frontend_url = os.getenv("FRONTEND_URL", "http://localhost:5173")
+
+allowed_origins = dev_origins + [frontend_url] if frontend_url != "http://localhost:5173" else dev_origins
+# Add Vercel pattern
+allowed_origins.append("https://*.vercel.app")
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://localhost:5174", "http://localhost:3000", "http://127.0.0.1:5173"],
+    allow_origins=allowed_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
