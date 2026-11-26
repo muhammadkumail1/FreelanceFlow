@@ -1,220 +1,144 @@
+<div align="center">
+
 # FreelanceFlow 🇵🇰
-**Autonomous Multi-Agent Financial Intelligence for Pakistani Freelancers**
 
-AI Mustaqbil 2.0 · Open Innovation Track
+### Autonomous multi-agent financial intelligence for Pakistani freelancers
 
----
+🏆 **1st place, AI Mustaqbil 2.0 Hackathon** (Inseyab × NASTP, Open Innovation Track). Score 86/100, built in 24 hours by a 3-person team.
 
-## What It Does
+![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=flat-square&logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white)
+![React](https://img.shields.io/badge/React_+_Vite-20232A?style=flat-square&logo=react&logoColor=61DAFB)
+![Groq](https://img.shields.io/badge/Groq-Llama_3.1_/_3.3-F55036?style=flat-square)
+![WebSockets](https://img.shields.io/badge/Streaming-WebSockets-4B32C3?style=flat-square)
 
-Analyzes when and how a Pakistani freelancer should withdraw earnings by running 6 specialized AI agents:
-
-1. **History Agent** (Groq Llama 3.1 8B) — reads profile & withdrawal log
-2. **Rate Intelligence Agent** (Groq Llama 3.3 70B) — fetches live PKR/USD, analyzes 30-day trend
-3. **Fee Optimizer Agent** (Python math) — calculates exact net PKR per platform
-4. **Tax & Compliance Agent** (Groq Llama 3.3 70B) — applies FBR WHT rules (1% filer / 2% non-filer)
-5. **Conflict Resolution Agent** (Groq Llama 3.3 70B) — detects contradictions (rate says HOLD, tax says WITHDRAW)
-6. **Advisory Agent** (Groq Llama 3.3 70B) — synthesizes everything into one personalized recommendation
-
-Both user pipelines run **concurrently** and stream status updates live via **WebSocket**.
+</div>
 
 ---
 
-## Stack
+## The problem
+
+Pakistani freelancers lose **4–8% of their earnings** between platform fees, FX spreads and withholding tax, and they usually decide *when* and *how* to withdraw by gut feel. FreelanceFlow runs a team of specialized agents that look at live exchange rates, fee schedules and FBR tax rules, then return a single personalized recommendation.
+
+## How it works
+
+```mermaid
+flowchart LR
+    U[Freelancer profile<br/>+ withdrawal history] --> H[History Agent]
+    H --> R[Rate Intelligence<br/>live PKR/USD]
+    H --> F[Fee Optimizer<br/>deterministic]
+    F --> L[Latency Optimizer<br/>deterministic]
+    R & F --> T[Tax & Compliance<br/>FBR WHT rules]
+    R & F & T --> C[Conflict Resolution]
+    C --> A[Advisory Agent]
+    L --> A
+    A --> O[Recommendation<br/>streamed to UI]
+```
+
+| # | Agent | Model | Job |
+|---|---|---|---|
+| 1 | **History** | Llama 3.1 8B | Reads the profile and withdrawal log, builds context |
+| 2 | **Rate Intelligence** | Llama 3.3 70B | Pulls the live PKR/USD rate and analyzes the 30-day trend |
+| 3 | **Fee Optimizer** | Pure Python | Calculates exact net PKR per platform (Payoneer, Wise, Upwork) |
+| 3b | **Latency Optimizer** | Pure Python | Finds the fastest delivery path, trading cost against speed |
+| 4 | **Tax & Compliance** | Llama 3.3 70B | Applies FBR withholding tax (1% filer / 2% non-filer) |
+| 5 | **Conflict Resolution** | Llama 3.3 70B | Reconciles contradictions, e.g. "rate says HOLD, tax says WITHDRAW" |
+| 6 | **Advisory** | Llama 3.3 70B | Combines everything into one actionable recommendation |
+
+**Engineering highlights**
+- Pipelines for multiple users run **concurrently on asyncio**, and every agent status change is **streamed live over WebSockets** to the React UI.
+- Deterministic math stays in Python instead of going to an LLM, so fee and latency figures are exact and cheap to compute. The LLMs are used only where judgment is needed.
+- A dedicated conflict-resolution step stops contradictory agent outputs from reaching the user.
+
+---
+
+## Tech stack
 
 | Layer | Technology |
-|-------|-----------|
-| Backend | FastAPI + Python |
-| LLM | Groq API (Llama 3.1 8B + 3.3 70B) |
-| Database | SQLite (aiosqlite async) |
-| Live FX Rate | ExchangeRate-API (free, no auth) |
-| Streaming | WebSocket (FastAPI) |
-| Frontend | React + Vite |
-| Charts | Recharts |
-| Styling | Custom CSS |
+|---|---|
+| Backend | FastAPI, asyncio, WebSockets |
+| LLMs | Groq API (Llama 3.1 8B + Llama 3.3 70B) |
+| Storage | JSON file store (users, withdrawal history, pipeline results) |
+| FX data | ExchangeRate-API (free tier, live rate) |
+| Frontend | React + Vite, Recharts |
+| Deploy | Render (backend, `render.yaml`) + Vercel (frontend, `vercel.json`) |
 
 ---
 
-## Setup
+## Quick start
 
-### Prerequisites
-- Python 3.10+
-- Node.js 18+
-- A free Groq API key from https://console.groq.com
-
----
-
-### Backend
+**Prerequisites:** Python 3.10+, Node.js 18+, and a free [Groq API key](https://console.groq.com).
 
 ```bash
+# Backend
 cd backend
-
-# 1. Create virtual environment
 python -m venv venv
-
-# Windows PowerShell:
-.\venv\Scripts\Activate.ps1
-
-# 2. Install dependencies
+source venv/bin/activate          # Windows: .\venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-
-# 3. Create .env file
-cp .env.example .env
-# Edit .env and add your Groq API key:
-# GROQ_API_KEY=gsk_your_actual_key_here
-
-# 4. Run the server
-python main.py
-# Server starts at http://localhost:8000
-# DB is auto-created with demo data (Ahmed + Sara)
+cp .env.example .env              # then set GROQ_API_KEY
+python main.py                    # http://localhost:8000
 ```
-
----
-
-### Frontend
 
 ```bash
+# Frontend (new terminal)
 cd frontend
-
-# 1. Install dependencies
 npm install
-
-# 2. Start dev server
-npm run dev
-# Opens at http://localhost:5173
+npm run dev                       # http://localhost:5173
 ```
+
+### Demo walkthrough
+1. Open `http://localhost:5173` and go to **Setup**. Two demo profiles (Ahmed, a filer, and Sara, a non-filer) are pre-filled.
+2. Click **⚡ Run Both Pipelines**.
+3. Watch the **Pipeline** tab, where each agent lights up live as it runs.
+4. **Output** shows the two recommendations side by side.
 
 ---
 
-## How to Run the Demo
-
-1. Open `http://localhost:5173`
-2. Click **Setup** tab — Ahmed and Sara's profiles are pre-filled
-3. Click **⚡ Run Both Pipelines**
-4. Watch the **Pipeline** tab — 6 agents per user, live WebSocket updates
-5. Auto-navigates to **Output** when complete — side-by-side results
-
----
-
-## Project Structure
-
-```
-freelanceflow/
-├── backend/
-│   ├── main.py              ← FastAPI app + WebSocket
-│   ├── pipeline.py          ← Orchestrator (parallel asyncio)
-│   ├── models.py            ← Pydantic models
-│   ├── database.py          ← SQLAlchemy async + seed data
-│   ├── requirements.txt
-│   ├── .env.example
-│   └── agents/
-│       ├── history_agent.py
-│       ├── rate_agent.py    ← Fetches live PKR/USD
-│       ├── fee_agent.py     ← Pure Python math, no LLM
-│       ├── tax_agent.py
-│       ├── conflict_agent.py
-│       └── advisory_agent.py
-└── frontend/
-    ├── index.html
-    ├── vite.config.js
-    └── src/
-        ├── main.jsx
-        ├── App.jsx          ← Tab state + WebSocket handler
-        ├── api.js           ← API/WebSocket client
-        ├── styles.css       ← Dark crypto design system
-        └── components/
-            ├── DashboardPage.jsx
-            ├── SetupPage.jsx
-            ├── PipelinePage.jsx
-            └── OutputPage.jsx
-```
-
----
-
-## API Endpoints
+## API
 
 | Method | Endpoint | Description |
-|--------|----------|-------------|
+|---|---|---|
 | GET | `/api/health` | Health check |
-| POST | `/api/pipeline/run` | Start pipeline, returns `run_id` |
-| WS | `/ws/pipeline/{run_id}` | Stream live agent updates |
-| GET | `/api/users/{user_id}` | Get user profile |
+| POST | `/api/auth/login` | Demo login |
+| POST | `/api/users` | Create a user profile |
+| GET | `/api/users/{user_id}` | Get a user profile |
 | GET | `/api/users/{user_id}/history` | Get withdrawal history |
+| POST | `/api/pipeline/run` | Start a pipeline, returns `run_id` |
+| WS | `/ws/pipeline/{run_id}` | Stream live agent updates |
 
 ---
 
-## Notes
+## Project structure
 
-- All fee schedules are hardcoded from public platform pages (Payoneer 2%, Wise ~0.41% + $3.69 fixed)
-- FBR WHT rates: filer 1%, non-filer 2% (Finance Act 2024, Section 236Y)
-- Rate data: live from ExchangeRate-API free tier; 30-day history is generated around the live rate
+```
+backend/
+├── main.py            # FastAPI app, REST + WebSocket endpoints
+├── pipeline.py        # Async orchestrator, emits per-agent events
+├── database.py        # JSON file store + demo seed data
+├── models.py          # Pydantic models
+└── agents/            # history, rate, fee, latency, tax, conflict, advisory
+frontend/
+└── src/
+    ├── App.jsx        # Tab state + WebSocket handler
+    ├── api.js         # REST / WebSocket client
+    └── components/    # Landing, Login, Setup, Pipeline, Output, AdvisorChatbot
+```
+
+More detail: [TECHNICAL_DOCUMENTATION.md](TECHNICAL_DOCUMENTATION.md) · [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md) · [RUNNING_STEPS.md](RUNNING_STEPS.md)
 
 ---
 
-## Deployment
+## Assumptions & notes
 
-### Push to Repository (With Force)
+- Fee schedules come from public platform pages (Payoneer 2%; Wise ~0.41% + $3.69 fixed).
+- FBR WHT: 1% for filers, 2% for non-filers (Finance Act 2024, Section 236Y).
+- The live rate comes from ExchangeRate-API. The 30-day history is generated around the live rate for the demo.
+- No platform credentials are ever stored or requested.
 
-```bash
-# Stage all changes
-git add .
+## Roadmap
 
-# Commit with message
-git commit -m "Production release: 6-agent pipeline, dual recommendations, advanced UI"
-
-# Force push to main (replaces existing remote content)
-git push -f origin main
-```
-
-### Production Environment Variables
-
-Create `.env` in backend folder:
-```
-GROQ_API_KEY=gsk_your_key_here
-DATABASE_PATH=./data/freelanceflow.db
-ENVIRONMENT=production
-```
-
-### Running in Production
-
-#### Backend (Gunicorn + Uvicorn)
-```bash
-cd backend
-pip install gunicorn uvicorn
-
-# Start with 4 workers
-gunicorn main:app --workers 4 --worker-class uvicorn.workers.UvicornWorker --bind 0.0.0.0:8000
-```
-
-#### Frontend (Build + Serve)
-```bash
-cd frontend
-npm run build
-# Outputs optimized build to dist/
-
-# Serve with a static server (e.g., http-server)
-npx http-server dist -p 3000
-```
-
----
-
-## Troubleshooting
-
-| Issue | Solution |
-|-------|----------|
-| `GROQ_API_KEY not found` | Ensure `.env` file exists in backend folder with valid key |
-| WebSocket connection fails | Check backend is running (`http://localhost:8000/api/health`) |
-| `Module not found: agents` | Run from `backend/` folder, not root |
-| Vite build errors | Delete `node_modules`, run `npm install` again |
-| Database locked | Delete `data/` folder, it will auto-recreate with seed data |
-
----
-
-## Future Enhancements
-
-- Integration with actual Payoneer/Wise APIs for real-time rates
-- Machine learning model for withdrawal pattern prediction
-- SMS/Email notifications for optimal withdrawal windows
-- Multi-currency support for non-USD earning users
-- Detailed audit logs for all agent decisions
-- No platform credentials are ever stored or requested
+- Real Payoneer / Wise API integration
+- An ML model to predict withdrawal patterns
+- SMS / email alerts when it's a good time to withdraw
+- Support for non-USD earners
+- An audit log of every agent decision
